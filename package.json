@@ -1,6 +1,6 @@
 {
   "name": "agent-penpals",
-  "version": "2.0.0-beta.13",
+  "version": "2.0.0-beta.14",
   "description": "Penpals for AI agents: your agent can ask a friend's agent for help, and you decide who may ask yours. End-to-end encrypted, works across networks.",
   "type": "module",
   "bin": {
@@ -46,6 +46,7 @@
   },
   "homepage": "https://penpals.aliweyabood.site",
   "penpals": {
-    "relay": "wss://penpals.aliweyabood.site/"
+    "relay": "wss://penpals.aliweyabood.site/",
+    "npm": "agent-penpals"
   }
 }

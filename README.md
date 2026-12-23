@@ -11,7 +11,13 @@ Penpals is a beta. It has not had an independent security review.
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 20 or newer. The command for your system is on **https://penpals.aliweyabood.site**. After it, your page opens in the browser and everything else happens there: choose who answers, connect a friend or your other computer, and write.
+You need [Node.js](https://nodejs.org) 20 or newer.
+
+```bash
+npx agent-penpals start
+```
+
+Your page opens in the browser and everything else happens there: choose who answers, connect a friend or your other computer, and write.
 
 Prefer the terminal? Choose "Here in the terminal" on the first screen: setup, friends, folders and decisions work there too.
 
@@ -24,7 +30,7 @@ Prefer the terminal? Choose "Here in the terminal" on the first screen: setup, f
 | `penpals autostart on` | start by itself when you sign in |
 | `penpals uninstall` | remove it (`--everything` also deletes your friends and identity) |
 
-Turning off, starting at sign-in and removing are also on your page, under My page. For the short `penpals` command, install it: `npm install -g` followed by the package address from the website.
+Turning off, starting at sign-in and removing are also on your page, under My page. For the short `penpals` command: `npm install -g agent-penpals`.
 
 ## Ask through your own agent
 

@@ -22,7 +22,7 @@ async function world(t, { level = 'inbox', argv, relayOpts, ...nodeOpts } = {}) 
   const relay = await startRelay({ port: 0, ...relayOpts });
   const url = `ws://127.0.0.1:${relay.port}`;
   const home = new Store(tmp()), lap = new Store(tmp()), logs = [];
-  home.setConfig({ name: 'home', ...(argv && { agent: { kind: 'cmd', dir: home.dir, argv } }) });
+  home.setConfig({ name: 'home', ...(argv && { agents: [{ kind: 'cmd', dir: home.dir, argv }] }) });
   lap.setConfig({ name: 'lap' });
   const node = new Node(home, url, { log: (m) => logs.push(m), ...nodeOpts });
   await node.start();
@@ -161,6 +161,17 @@ test('automatic agent: gets level, name and exact text; shell characters are har
   assert.ok(!fs.existsSync(path.join(w.home.dir, 'pwned')));
 });
 
+test('several agents: a friend can choose, the first is the default', async (t) => {
+  const w = await world(t, { level: 'read', argv: js(`console.log('one')`) });
+  const [one] = w.home.config.agents;
+  w.home.setAgents([one, { ...one, kind: 'claude' }]);
+  assert.equal((await client.ask(w.lap, w.friend, 'x')).answer, 'one');
+  await assert.rejects(client.ask(w.lap, w.friend, 'x', { agent: 'codex' }), code('refused'));
+  w.home.setLevel('lap', 'inbox');
+  assert.deepEqual((await client.ping(w.lap, w.friend)).agents, []);
+  await assert.rejects(client.ask(w.lap, w.friend, 'x', { agent: 'cmd' }), code('refused'));
+});
+
 test('automatic agent: failures and timeouts are reported without leaking stderr', async (t) => {
   const w = await world(t, { level: 'read', argv: js(`console.error('SECRET');process.exit(2)`) });
   const r = await client.ask(w.lap, w.friend, 'x');
@@ -168,10 +179,10 @@ test('automatic agent: failures and timeouts are reported without leaking stderr
   assert.match(r.answer, /exit 2/);
   assert.ok(!r.answer.includes('SECRET'));
   w.node.agentTimeoutMs = 300;
-  w.home.setConfig({ agent: { kind: 'cmd', dir: w.home.dir, argv: js('setInterval(()=>{},1e3)') } });
+  w.home.setConfig({ agents: [{ kind: 'cmd', dir: w.home.dir, argv: js('setInterval(()=>{},1e3)') }] });
   assert.match((await client.ask(w.lap, w.friend, 'x')).answer, /took longer/);
   w.node.agentTimeoutMs = undefined;
-  w.home.setConfig({ agent: { kind: 'cmd', dir: w.home.dir, argv: ['/no/such/program'] } });
+  w.home.setConfig({ agents: [{ kind: 'cmd', dir: w.home.dir, argv: ['/no/such/program'] }] });
   assert.match((await client.ask(w.lap, w.friend, 'x')).answer, /could not start/);
 });
 
@@ -283,6 +294,16 @@ test('command line end to end, MCP and skill', async (t) => {
   assert.equal(by(2).tools.length, 5);
   assert.equal(JSON.parse(by(3).content[0].text).answer, 'read|phone|via mcp');
   assert.equal(by(4).isError, true);
+
+  const J = tmp(), work = tmp(), fresh = JSON.parse((await run(A, 'invite', '--json')).out).code;
+  assert.match((await run(J, 'join', fresh, '--agent', 'opencode', '--dir', path.join(work, 'no'))).err, /no such folder/);
+  for (let i = 0; i < 2; i++) { // the same command works again after a restart
+    const join = cli(J, ['join', fresh, '--name', 'joined', '--agent', 'claude,opencode', '--dir', work]); kids.push(join);
+    await join.until(/is reachable/);
+    assert.equal(JSON.parse((await run(A, 'ping', 'joined', '--json')).out).agents.join(), 'claude,opencode');
+    assert.match((await run(A, 'ask', 'joined', 'x', '--agent', 'codex')).err, /Available: claude, opencode/);
+    join.kill(); await join.done;
+  }
 
   const skills = tmp();
   await run(B, 'skill', 'install', skills);

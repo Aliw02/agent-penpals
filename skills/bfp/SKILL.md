@@ -22,6 +22,8 @@ In the project folder, how many tests are failing in the latest log under logs/?
 EOF
 ```
 
+A friend may have several agents: `bfp ping FRIEND --json` lists them in `agents`, and `bfp ask FRIEND - --agent claude` picks one.
+
 3. Read the exit code:
    - `0`: the answer is in `answer`.
    - `3`: still pending. Run `bfp result TASK --wait 60 --json` later. Do not send the request again.
@@ -53,6 +55,8 @@ bfp setup --name laptop
 bfp accept 'bfp2-invite:...'
 # on every machine that should answer; keep it running
 bfp serve
+# or, on machine 2, all of it at once:
+bfp join 'bfp2-invite:...' --agent inbox
 ```
 
 Levels: `inbox` (requests wait for an answer), `read` (the agent there answers by itself, looking only), `write` (it may also change files). `read` and `write` also need an agent on that machine: `bfp agent claude --dir FOLDER`, `bfp agent opencode --dir FOLDER`, or any other program with `bfp agent cmd --dir FOLDER -- PROGRAM ARGS`.

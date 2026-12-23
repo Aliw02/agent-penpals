@@ -36,8 +36,8 @@ Answers carry `re`, the envelope id they answer.
 | Body | Answer |
 | --- | --- |
 | `pair {secret, xpub, name}` | `paired {name, level}` |
-| `ping` | `pong {name, level, auto}` |
-| `ask {task, text, hop}` | `accepted {auto}`, later `state {task, status, text}` |
+| `ping` | `pong {name, level, auto, agents}` |
+| `ask {task, text, hop, agent?}` | `accepted {auto}`, later `state {task, status, text}` |
 | `result {task}` | `state {status, text}`, and a later `state` if unfinished |
 | any | `error {text}` |
 

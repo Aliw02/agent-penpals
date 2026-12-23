@@ -26,8 +26,8 @@ bfp serve &
 bfp invite --allow read         # prints a one-time code
 
 # machine 2
-bfp setup --name laptop
-bfp accept 'bfp2-invite:...'
+bfp join 'bfp2-invite:...'          # asks who answers and which folder, then stays reachable
+# in another window
 bfp ask server "Which tests failed in the last run?"
 ```
 

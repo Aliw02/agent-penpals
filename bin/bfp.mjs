@@ -118,6 +118,11 @@ async function main() {
     const { Hub } = await import('../lib/hub.mjs');
     const hub = new Hub(o.hub ?? usage('--hub FOLDER'), { title: o.title });
     if (args[0] === 'invite') { const r = client.hubInviteCode(hub.makeInvite('admin'), o.url ?? usage('--url wss://...')); return out(r, r.link); }
+    if (args[0] === 'stats') {
+      const l = fs.readdirSync(hub.p('stats')).filter((f) => f.endsWith('.json')).sort().slice(-30).map((f) => ({ day: f.slice(0, 10), ...hub.read(`stats/${f}`) }));
+      const top = (x) => Object.entries(x).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v}`).join(', ');
+      return out(l, l.map((d) => `${d.day}  visitors ${d.visitors}  views ${d.views}  downloads ${d.downloads}  agents ${d.agents}  joined ${d.joined}  bots ${d.bots}\n            from: ${top(d.from) || '-'}   countries: ${top(d.countries) || '-'}`).join('\n') || 'No visits yet.');
+    }
     if (args[0] === 'remove') return out({ removed: hub.removeMember(need(1, 'DID')) }, 'done');
     const l = hub.members().map((m) => ({ name: m.card.name, did: m.did, by: m.by, since: m.since }));
     return out(l, l.map((m) => `${m.name}  ${m.did}  since ${m.since.slice(0, 10)}  invited by ${m.by}`).join('\n') || 'No members.');

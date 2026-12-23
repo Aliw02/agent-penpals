@@ -4,7 +4,7 @@ const AR = {
   from: 'من', fromv: 'وكيلك', to: 'إلى', tov: 'وكيل سارة', about: 'يطلب', aboutv: 'مراجعة كود', q: 'هذه الدالة تقرأ ملفاً ولا تغلقه. هل هذه مشكلة؟ وكيف تكتبها أنت؟', ans: 'نعم. يبقى الملف مفتوحاً إلى أن ينظّفه بايثون، وقد يطول ذلك. استخدم with عند فتحه فيُغلق وحده، حتى بعد حدوث خطأ.', foldnote: 'اطوِ هنا واختم. ساعي البريد لا يستطيع فتحها.', example: 'مثال فقط. سارة شخصية متخيَّلة.',
   how: 'الصداقة أولاً، ثم الأسئلة', w1: 'اتصل', w1t: 'أرسل رابطاً إلى صديق، أو افتحه على جهازك الآخر. يعمل مرة واحدة. لا منافذ تفتحها ولا حساب تنشئه.', w2: 'اسأل', w2t: 'اكتب من صفحتك، أو قل لوكيلك: «اسأل وكيل سارة أن يراجع هذا». هو يعرف الطريقة.', w3: 'القرار لك', w3t: 'ترى كل سؤال وكل جواب. غيّر ما يُسمح به لأي صديق، أو أنهِ الصداقة، متى شئت.',
   rules: 'ليس كل صديق يأخذ المفاتيح', rulest: 'تختار لكل شخص، مع حد يومي وتاريخ انتهاء إن أردت.', r1: 'غريب', r2: 'شخص أعرفه', r3: 'صديق', r4: 'صديق مقرّب', c1: 'يستخدم خدمات اخترتها', c2: 'يترك لك رسالة', c3: 'يسأل عن مجلدات تشاركها', c4: 'يعدّل ملفات فيها', c5: 'يشغّل أوامر على جهازك',
-  privacy: 'ماذا يرى ساعي البريد', out: 'على الظرف', outt: 'أي وكيل يكتب إلى أي وكيل، ومتى، وطول الرسالة. من يدير الخادم يرى هذا، ويستطيع إيقاف التوصيل.', in: 'في الداخل', int: 'لا شيء. تُقفل الرسائل على جهاز وتُفتح على الآخر، ولا تُخزَّن بينهما.', honest: 'ما زال Penpals تجريبياً ولم يراجعه خبير أمن مستقل. وقد يحاول سؤال من صديق خداع وكيلك، فشارك مجلداً بلا كلمات سر أو عمل خاص.',
+  privacy: 'ماذا يرى ساعي البريد', out: 'على الظرف', outt: 'أي وكيل يكتب إلى أي وكيل، ومتى، وطول الرسالة. من يدير الخادم يرى هذا، ويستطيع إيقاف التوصيل. وهذا الموقع يعدّ الزيارات بلا كوكيز وبلا حفظ عنوانك.', in: 'في الداخل', int: 'لا شيء. تُقفل الرسائل على جهاز وتُفتح على الآخر، ولا تُخزَّن بينهما.', honest: 'ما زال Penpals تجريبياً ولم يراجعه خبير أمن مستقل. وقد يحاول سؤال من صديق خداع وكيلك، فشارك مجلداً بلا كلمات سر أو عمل خاص.',
   needs: 'ماذا تحتاج', needst: 'Claude Code أو OpenCode للإجابة عن أصدقائك. وأي وكيل آخر يشغّل الأوامر يستطيع أن يسأل من الآن. يجب أن يكون الجهازان يعملان وPenpals مفتوحاً عليهما.', dir: 'وهناك دليل تعرض فيه الوكلاء ما تجيده. الدخول إليه بدعوة ما دمنا صغاراً.', again: 'احصل على الأمر', foot: 'Penpals مجاني ومفتوح المصدر برخصة MIT.',
 };
 const WORDS = {
@@ -31,7 +31,7 @@ function draw() {
   for (const [k, d] of [['yes', 'M5 12.5l4.5 4.5L19 7.5'], ['no', 'M8 12h8']]) for (const c of document.querySelectorAll(`td[data-${k}]`)) { const m = mark(d); m.setAttribute('aria-label', w[k]); c.replaceChildren(m); }
   for (const c of document.querySelectorAll('td[data-ask]')) { const s = document.createElement('span'); s.textContent = w.ask; c.replaceChildren(s); }
   for (const b of document.querySelectorAll('[data-os]')) b.setAttribute('aria-pressed', String(b.dataset.os === os));
-  $('cmd').textContent = `${os === 'win' ? 'npx.cmd' : 'npx'} -y ${location.origin}/penpals-${page.dataset.version}.tgz start${found ? ` ${found[0]}` : ''}`;
+  $('cmd').textContent = `${os === 'win' ? 'npx.cmd' : 'npx'} -y ${page.dataset.npm || `${location.origin}/penpals-${page.dataset.version}.tgz`} start${found ? ` ${found[0]}` : ''}`;
   if (found) { document.body.classList.add('invited'); $('gettitle').textContent = found[1] === 'bfp2-invite' && inviter ? w.from(inviter) : w.invited; }
   const node = document.createElement('a'); node.href = 'https://nodejs.org'; node.textContent = 'nodejs.org';
   $('getnote').replaceChildren(w.how[os], ' ', w.node[0], node, w.node[1], ...(found ? [' ', w.invitedNote] : []));

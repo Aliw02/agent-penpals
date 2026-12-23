@@ -97,6 +97,16 @@ test('directory: forged, repeated, redirected and oversized requests are refused
   assert.ok(w.ali.store.me && w.hub.members().length === 1);
 });
 
+test('visits are counted without keeping who came', async (t) => {
+  const w = await world(t, 'ali');
+  const open = (p, ip, ua = 'Mozilla/5.0') => fetch(w.url.replace('ws', 'http') + p, { headers: { 'cf-connecting-ip': ip, 'user-agent': ua, 'cf-ipcountry': 'IQ' } });
+  await open('/?from=hn', '203.0.113.7'); await open('/?from=hn', '203.0.113.7'); await open('/', '203.0.113.8'); await open('/', '203.0.113.9', 'Googlebot'); await open('/style.css', '203.0.113.10');
+  const s = w.hub.stats.today;
+  assert.deepEqual([s.views, s.visitors, s.bots, s.from, s.countries, s.agents], [3, 2, 1, { hn: 1, direct: 1 }, { IQ: 2 }, 1]);
+  w.hub.stats.save();
+  assert.ok(!fs.readFileSync(w.hub.p('stats', fs.readdirSync(w.hub.p('stats'))[0]), 'utf8').includes('203.0'));
+});
+
 test('introduction: waits for the person, then opens only the approved service', async (t) => {
   const w = await world(t, 'ali', 'sara');
   const dir = service(w.sara, 'stocks'); service(w.sara, 'private');

@@ -254,8 +254,10 @@ function progress(m, name) {
   return h('div', { cls: 'progress' }, h('span', { cls: busy ? 'dots' : 'dots still', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', {}, t(`st_${m.waits ?? 'unknown'}`, name)), time);
 }
 const passed = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 100 ? t('secs', s) : s < 6000 ? t('mins', Math.round(s / 60)) : s < 172800 ? t('hours', Math.round(s / 3600)) : t('daysN', Math.round(s / 86400)); };
+/** **Bold** and `code` inside a line. Built from text nodes, so nothing in an answer can become a real element. */
+const inline = (s) => s.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).map((x) => (/^\*\*.+\*\*$/.test(x) ? h('strong', {}, x.slice(2, -2)) : /^`.+`$/.test(x) ? h('code', {}, x.slice(1, -1)) : x.replace(/^#{1,4} /gm, '').replace(/^(\s*)[-*] /gm, '$1• ')));
 /** Text with its ``` blocks set as code. */
-const body = (s) => String(s ?? '').split(/```[^\n]*\n([\s\S]*?)```/g).map((x, i) => (i % 2 ? h('pre', { tabindex: '0' }, h('code', {}, x.replace(/\n$/, ''))) : x.trim() && h('div', { cls: 'text' }, x.replace(/^\s*\n|\s+$/g, '').replace(/^ (?=\S)/, ''))));
+const body = (s) => String(s ?? '').split(/```[^\n]*\n([\s\S]*?)```/g).map((x, i) => (i % 2 ? h('pre', { tabindex: '0' }, h('code', {}, x.replace(/\n$/, ''))) : x.trim() && h('div', { cls: 'text' }, inline(x.replace(/^\s*\n|\s+$/g, '').replace(/^ (?=\S)/, '')))));
 const folded = (s) => (s.length < 700 && s.split('\n').length < 11 ? body(s) : h('details', {}, h('summary', {}, h('span', { cls: 'text' }, `${s.slice(0, 160).split('\n').slice(0, 2).join('\n')}…`), h('span', { cls: 'more' }, ` ${t('showAll')}`)), body(s)));
 setInterval(() => { for (const e of document.querySelectorAll('.time[data-since]')) e.textContent = passed(e.dataset.since); }, 500);
 function letter(m, f, again, instead) {

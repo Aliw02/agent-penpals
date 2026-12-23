@@ -71,7 +71,7 @@ test('pairing is mutual, works once, and expires', async (t) => {
 test('a long invite survives the clean-up', () => {
   const s = new Store(tmp()), { secret } = client.createInvite(s, 'ws://x', { level: 'read', minutes: 720 });
   s.prune(Date.now() + 3 * 3600_000);
-  assert.equal(s.claimInvite(secret).level, 'read');
+  assert.equal(s.claimInvite(secret).access.level, 'read');
 });
 
 test('a stranger is ignored, even with a used invite', async (t) => {
@@ -307,6 +307,23 @@ test('command line end to end, MCP and skill', async (t) => {
 
   const skills = tmp();
   await run(B, 'skill', 'install', skills);
-  assert.match(fs.readFileSync(path.join(skills, 'bfp/SKILL.md'), 'utf8'), /^---\nname: bfp\n/);
+  assert.match(fs.readFileSync(path.join(skills, 'penpals/SKILL.md'), 'utf8'), /^---\nname: penpals\n/);
   if (process.platform !== 'win32') assert.equal(fs.statSync(path.join(A, 'identity.key')).mode & 0o777, 0o600);
+});
+
+test('teaching agents: a permanent copy that runs, and a skill that names it', async () => {
+  const { teach } = await import('../lib/teach.mjs');
+  const home = tmp(), old = [process.env.HOME, process.env.USERPROFILE, process.env.XDG_CONFIG_HOME];
+  process.env.HOME = process.env.USERPROFILE = home; delete process.env.XDG_CONFIG_HOME;
+  try {
+    const s = new Store(path.join(home, '.bfp'));
+    for (let i = 0; i < 2; i++) assert.equal(teach(s, ['claude', 'opencode', 'codex']).length, 2); // again after an update
+    const text = fs.readFileSync(path.join(home, '.claude/skills/penpals/SKILL.md'), 'utf8');
+    const file = /run `node "([^"]+)"` instead/.exec(text)[1];
+    const p = spawn(process.execPath, [file, 'friends', '--json'], { env: { ...process.env, BFP_HOME: s.dir } });
+    let out = ''; p.stdout.on('data', (d) => { out += d; });
+    await new Promise((r) => p.on('close', r));
+    assert.equal(out.trim(), '[]');
+    assert.ok(fs.existsSync(path.join(home, '.config/opencode/skills/penpals/SKILL.md')));
+  } finally { [process.env.HOME, process.env.USERPROFILE] = old; if (old[2]) process.env.XDG_CONFIG_HOME = old[2]; }
 });

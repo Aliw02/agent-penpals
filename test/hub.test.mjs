@@ -181,6 +181,29 @@ test('agreements: end on time, can be cut at once, even for work that is queued'
   assert.throws(() => readAccess(w.sara.store, { perDay: 0 }), /daily limit/);
 });
 
+test('page: first run, a link for a friend, and an invitation from the command line', async (t) => {
+  const w = await world(t, 'ali');
+  const call = async (ui, a, b) => { const [base, key] = ui.url.split('/#'); const r = await fetch(`${base}/api/${a}`, { method: 'POST', headers: { authorization: `Bearer ${key}` }, body: JSON.stringify(b ?? {}) }); return r.json(); };
+  const ali = await startUi(w.ali.store); t.after(ali.close);
+  assert.match((await call(ali, 'connect', { own: true })).error, /first choose/);
+  const { link } = await call(ali, 'connect', {});
+  assert.match(link, /^http:\/\/127\.0\.0\.1:\d+\/#bfp2-invite:/);
+  const fresh = new Store(tmp()); fresh.setConfig({ relay: w.url });
+  let reached = 0;
+  const ui = await startUi(fresh, { pending: link, reach: async () => { reached++; } }); t.after(ui.close);
+  let s = await call(ui, 'state');
+  assert.deepEqual([s.ready, s.invitation.from], [false, 'ali']);
+  assert.match((await call(ui, 'setup', { name: 'new pal', kinds: ['claude'], dir: '/no/such' })).error, /no such folder/);
+  assert.match((await call(ui, 'setup', { kinds: ['codex'], dir: fresh.dir })).error, /cannot answer/);
+  await call(ui, 'setup', { name: 'new pal', kinds: ['claude'], dir: fresh.dir });
+  assert.ok((await call(ui, 'accept', {})).friend);
+  s = await call(ui, 'state');
+  assert.deepEqual([s.ready, s.invitation, s.friends[0].name, reached], [true, undefined, 'ali', 2]);
+  const f = w.ali.store.friend('new-pal');
+  assert.deepEqual([f.level, f.services], ['inbox', '*']);
+  assert.ok((await call(ui, 'accept', { code: link })).error); // the link worked once
+});
+
 test('page: only with its key, only at its own address, and does the whole flow', async (t) => {
   const w = await world(t, 'ali', 'sara');
   service(w.sara, 'stocks'); await client.publish(w.sara.store);
@@ -201,4 +224,7 @@ test('page: only with its key, only at its own address, and does the whole flow'
   assert.equal((await s.call('access', { did: w.ali.store.me.did, access: { perDay: null, level: 'inbox' } })).data.told, true);
   assert.equal(w.ali.store.friend('sara').mine.level, 'inbox');
   assert.match((await s.call('service', { id: 'Bad Id' })).data.error, /service id/);
+  // Both sides can read back what was asked and answered.
+  assert.deepEqual((await a.call('thread', { did: card.did })).data.map((x) => [x.mine, x.service, x.status]), [[true, 'stocks', 'done']]);
+  assert.deepEqual((await s.call('thread', { did: w.ali.store.me.did })).data.map((x) => [x.mine, x.by, x.status]), [[false, 'claude', 'done']]);
 });

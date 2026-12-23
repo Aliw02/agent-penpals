@@ -13,11 +13,14 @@ import { openBrowser, startUi } from '../lib/ui.mjs';
 import { friendList, inbox, label, safe } from '../lib/view.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const { version, penpals: { relay: DEFAULT_RELAY } } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
-const HELP = `bfp ${version} - let AI agents on different machines ask each other for help
+const HELP = `penpals ${version} - your AI agent can ask a friend's agent for help
 
 Quick start
+  penpals start [LINK]           opens your page in the browser and keeps you reachable; everything else is there
+
+The same from the terminal ("bfp" and "penpals" are the same command)
   bfp join [CODE or LINK] [--dir FOLDER] [--agent claude,opencode|all|inbox] [--allow read]
                                  pair, choose your agents from a list and stay reachable
 
@@ -110,9 +113,8 @@ async function main() {
     return out(l, l.map((m) => `${m.name}  ${m.did}  since ${m.since.slice(0, 10)}  invited by ${m.by}`).join('\n') || 'No members.');
   }
   if (cmd === 'skill') {
-    if (args[0] !== 'install') usage('use: bfp skill install FOLDER (for example ~/.claude/skills)');
-    const to = path.join(path.resolve(need(1, 'FOLDER')), 'bfp');
-    fs.cpSync(path.join(root, 'skills', 'bfp'), to, { recursive: true });
+    if (args[0] !== 'install') usage('use: penpals skill install FOLDER (for example ~/.claude/skills)');
+    const to = (await import('../lib/teach.mjs')).writeSkill(path.resolve(need(1, 'FOLDER')));
     return out({ installed: to }, `Skill installed in ${to}`);
   }
 
@@ -150,8 +152,8 @@ async function main() {
       let node;
       const minutes = num(o.minutes, 10, '--minutes');
       const make = () => {
-        const { code, expires } = client.createInvite(store, r, { level: lv, as: o.as, minutes });
-        out({ code, expires, allow: lv, waiting: !serving }, `Run this on the other machine within ${minutes} minutes. The code works once; share it privately:\n\n  bfp accept ${code}\n`);
+        const { code, link, expires } = client.createInvite(store, r, { level: lv, as: o.as, minutes });
+        out({ code, link, expires, allow: lv, waiting: !serving }, `Run this on the other machine within ${minutes} minutes. The code works once; share it privately:\n\n  bfp accept ${code}\n\nor send this link:\n\n  ${link}\n`);
       };
       if (serving) return make();
       await new Promise((done, fail) => {
@@ -181,6 +183,31 @@ async function main() {
       return out({ friend: f.name, they_may: f.level, services: f.services, per_day: f.perDay, until: f.until, told }, `${f.name} may now: ${f.level}${f.services.length ? `, services: ${f.services === '*' ? 'all' : f.services.join(', ')}` : ''}${f.perDay ? `, ${f.perDay} per day` : ''}${f.until ? `, until ${new Date(f.until).toISOString().slice(0, 10)}` : ''}`);
     }
     case 'unfriend': { const f = store.unfriend(need(0, 'FRIEND')); return out({ removed: f.name }, `Removed ${f.name}`); }
+    case 'start': {
+      if (!store.config.relay) store.setConfig({ relay: o.relay ? relayUrl(o.relay) : DEFAULT_RELAY });
+      if (o.name) store.setConfig({ name: cleanName(o.name) });
+      let node, starting;
+      // Connects once there is something to be reachable for, and again after joining through another relay.
+      const reach = () => (starting ??= (async () => {
+        if (store.serving()) return; // another window already does it
+        store.lock();
+        node = new Node(store, relay(), { log });
+        node.onReplaced = () => { log('Penpals is now open somewhere else with the same identity.'); quit(1); };
+        try { await node.start(); } catch (e) { node.stop(); node = undefined; store.unlock(); throw e; }
+      })().catch((e) => { starting = undefined; throw e; }));
+      const quit = (c) => { node?.stop(); store.unlock(); setTimeout(() => process.exit(c), 200); };
+      process.on('SIGINT', () => quit(0));
+      process.on('SIGTERM', () => quit(0));
+      const tend = async () => { if (store.config.hub) try { await client.publish(store); await client.retryKnocks(store); } catch (e) { log(e.message); } };
+      const ui = await startUi(store, { port: num(o.port, 0, '--port'), pending: args[0], reach });
+      out({ url: ui.url }, `Penpals is running. Your page, only on this computer:\n\n  ${ui.url}\n\nKeep this window open so friends can reach your agent. Ctrl+C stops it.`);
+      if (!o['no-ui'] && !json) openBrowser(ui.url);
+      for (let wait = 2000; ; wait = Math.min(wait * 2, 60_000)) { // the first connection may fail while offline
+        try { await reach(); break; } catch (e) { log(e.message); await new Promise((r) => setTimeout(r, wait)); }
+      }
+      tend(); setInterval(tend, 3600_000);
+      return;
+    }
     case 'ui': {
       const ui = await startUi(store, { port: num(o.port, 0, '--port') });
       out({ url: ui.url }, `Your page (only on this machine): ${ui.url}\nKeep this window open.`);

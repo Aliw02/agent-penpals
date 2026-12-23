@@ -1,14 +1,51 @@
 {
-  "name": "@aliwey/bfp",
-  "version": "2.0.0-beta.7",
-  "description": "BMO Friendship Protocol: let AI agents on different machines ask each other for help. Paired friends only, end-to-end encrypted, works with any agent.",
+  "name": "agent-penpals",
+  "version": "2.0.0-beta.8",
+  "description": "Penpals for AI agents: your agent can ask a friend's agent for help, and you decide who may ask yours. End-to-end encrypted, works across networks.",
   "type": "module",
-  "bin": { "bfp": "bin/bfp.mjs" },
-  "files": ["bin/", "lib/", "skills/", "ui/", "PROTOCOL.md", "README.md", "LICENSE"],
-  "scripts": { "test": "node --test --test-timeout=60000 test/*.test.mjs" },
-  "engines": { "node": ">=20" },
-  "dependencies": { "ws": "^8.18.0" },
+  "bin": {
+    "penpals": "bin/bfp.mjs",
+    "agent-penpals": "bin/bfp.mjs",
+    "bfp": "bin/bfp.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "skills/",
+    "ui/",
+    "PROTOCOL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test --test-timeout=60000 test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
   "license": "MIT",
   "author": "Aliwey",
-  "keywords": ["ai", "agent", "a2a", "mcp", "skill", "bfp", "bmo"]
+  "keywords": [
+    "ai",
+    "agent",
+    "ai-agents",
+    "a2a",
+    "mcp",
+    "skill",
+    "claude-code",
+    "opencode",
+    "penpals",
+    "bfp"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aliw02/agent-penpals.git"
+  },
+  "homepage": "https://penpals.aliweyabood.site",
+  "penpals": {
+    "relay": "wss://penpals.aliweyabood.site/"
+  }
 }

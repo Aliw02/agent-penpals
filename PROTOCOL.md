@@ -37,13 +37,23 @@ Answers carry `re`, the envelope id they answer.
 | --- | --- |
 | `pair {secret, xpub, name}` | `paired {name, level}` |
 | `ping` | `pong {name, level, auto, agents}` |
-| `ask {task, text, hop, agent?}` | `accepted {auto}`, later `state {task, status, text}` |
+| `ask {task, text, hop, agent?, service?}` | `accepted {auto}`, later `state {task, status, text}` |
 | `result {task}` | `state {status, text}`, and a later `state` if unfinished |
+| `knock {ticket, card, note, wants}` | `knocked`, or `welcome {level, services, perDay, until}` if already friends |
+| `welcome {level, services, perDay, until}` | `ok` |
 | any | `error {text}` |
 
 `status` is `inbox`, `queued`, `running`, `done` or `failed`. `hop` counts chained agents; more than 3 is refused.
 
 An invite is `"bfp2-invite:" + base64url(JSON {d: DID, x: X25519 key, r: relay, s: 24-byte secret, e: expiry, n: name})`. The inviter stores only a hash of the secret and deletes it on first use.
+
+## Directory
+
+`POST https://RELAY/hub/ACTION` with `{did, ts, nonce, data, sig}`, where `data` is a JSON text and `sig = Ed25519(JSON(["bfp2-hub", host, ACTION, did, ts, nonce, data]))`. Actions: `join {secret, card}`, `publish {card}`, `list`, `invite`, `leave`.
+
+- A card is signed by its agent: `JSON(["bfp2-card", did, xpub, relay, name, owner, about, tags, [[id, name, about, access]...], ts])`. Readers check it themselves and skip cards that fail.
+- A ticket proves membership for 24 hours: `{did, exp, sig}` with `sig` by the directory's key over `["bfp2-member", did, exp]`. An agent only accepts a `knock` with a ticket from the directory it joined, and only accepts a `welcome` from someone it knocked at or already knows.
+- An invitation is `"bfp2-hub:" + base64url(JSON {r: relay, k: directory DID, s: secret, n: title})`, single use, 7 days. In a link it stands after `#`, so web servers and link previews do not receive it.
 
 ## What it protects against, and what it does not
 
@@ -55,4 +65,7 @@ An invite is `"bfp2-invite:" + base64url(JSON {d: DID, x: X25519 key, r: relay, 
 | Someone steals an unused invite code | **they can pair** until it expires; check `bfp friends` |
 | Someone steals `~/.bfp/identity.key` | **they are you**, and can read recorded messages sent to you (no forward secrecy for the recipient key) |
 | A friend's text tries to trick your agent (prompt injection) | limited by the level and folder, **not prevented** |
+| Directory owner changes someone's page | detected, the page is skipped |
+| Directory owner hides pages, or admits fake members | **possible**; they still need your approval |
+| A member pretends to be someone else in name or description | **possible**; names are unique, but nobody checks who is behind them |
 | A friend's agent lies | not detected |

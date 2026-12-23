@@ -167,7 +167,7 @@ test('several agents: a friend can choose, the first is the default', async (t) 
   w.home.setAgents([one, { ...one, kind: 'claude' }]);
   assert.equal((await client.ask(w.lap, w.friend, 'x')).answer, 'one');
   await assert.rejects(client.ask(w.lap, w.friend, 'x', { agent: 'codex' }), code('refused'));
-  w.home.setLevel('lap', 'inbox');
+  w.home.setAccess('lap', { level: 'inbox' });
   assert.deepEqual((await client.ping(w.lap, w.friend)).agents, []);
   await assert.rejects(client.ask(w.lap, w.friend, 'x', { agent: 'cmd' }), code('refused'));
 });
@@ -189,7 +189,7 @@ test('automatic agent: failures and timeouts are reported without leaking stderr
 test('permissions change at once; unfriending cuts access', async (t) => {
   const w = await world(t, { level: 'write', argv: ECHO });
   assert.match((await client.ask(w.lap, w.friend, 'a')).answer, /^write/);
-  w.home.setLevel('lap', 'inbox');
+  w.home.setAccess('lap', { level: 'inbox' });
   assert.equal((await client.ask(w.lap, w.friend, 'b', { waitMs: 300 })).status, 'pending');
   w.home.unfriend('lap');
   const before = w.home.list('in').length;
@@ -291,7 +291,7 @@ test('command line end to end, MCP and skill', async (t) => {
   ].map((m) => JSON.stringify({ jsonrpc: '2.0', ...m })).join('\n') + '\n';
   const mcp = (await cli(B, ['mcp'], { input: rpc }).done).out.split('\n').map((l) => JSON.parse(l));
   const by = (id) => mcp.find((m) => m.id === id).result;
-  assert.equal(by(2).tools.length, 5);
+  assert.equal(by(2).tools.length, 6);
   assert.equal(JSON.parse(by(3).content[0].text).answer, 'read|phone|via mcp');
   assert.equal(by(4).isError, true);
 

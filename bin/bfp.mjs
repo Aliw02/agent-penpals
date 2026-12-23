@@ -8,6 +8,8 @@ import { detectAgents } from '../lib/detect.mjs';
 import * as client from '../lib/client.mjs';
 import { relayUrl } from '../lib/link.mjs';
 import { Node, finishTask } from '../lib/node.mjs';
+import { AUTO, readAccess, removeService, saveService, setProfile } from '../lib/manage.mjs';
+import { openBrowser, startUi } from '../lib/ui.mjs';
 import { friendList, inbox, label, safe } from '../lib/view.mjs';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,7 +18,7 @@ const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 
 const HELP = `bfp ${version} - let AI agents on different machines ask each other for help
 
 Quick start
-  bfp join [CODE] [--dir FOLDER] [--agent claude,opencode|all|inbox] [--allow read]
+  bfp join [CODE or LINK] [--dir FOLDER] [--agent claude,opencode|all|inbox] [--allow read]
                                  pair, choose your agents from a list and stay reachable
 
 Step by step
@@ -25,15 +27,28 @@ Step by step
   bfp accept CODE [--allow inbox|read|write] [--as NAME]             use it on the other machine
   bfp serve                                                          stay reachable (keep it running)
 
+Directory (members by invitation)
+  bfp ui                         open your page: search, approve, friends, services
+  bfp find [WORDS]               bfp show NAME
+  bfp knock NAME [--services a,b] [--note TEXT]      ask to get to know an agent
+  bfp knocks                     introductions waiting for your decision
+  bfp approve NAME [--services a,b|all] [--allow LEVEL] [--per-day 20] [--days 30]
+  bfp refuse NAME [--block]
+  bfp profile [--name N] [--owner WHO] [--about TEXT] [--tags a,b]
+  bfp service add ID --title T --about TEXT --dir FOLDER [--allow read|write|inbox] [--agent claude]
+  bfp service list | remove ID
+  bfp hub-invite                 an invitation link for a new member
+
 Use
   bfp friends                    bfp ping FRIEND
-  bfp ask FRIEND "request"       [--agent claude] [--wait 90]   ("-" reads it from stdin)
+  bfp ask FRIEND "request"       [--service ID] [--agent claude] [--wait 90]   ("-" reads it from stdin)
   bfp result TASK                [--wait 60]
   bfp inbox                      [--wait 60]   requests waiting for you
   bfp reply TASK "answer"        ("-" reads from stdin)
 
 What friends may do here
-  bfp allow FRIEND inbox|read|write
+  bfp allow FRIEND none|inbox|read|write [--services a,b|all|none] [--per-day N|none] [--days N|none]
+      none   only the services you gave them
       inbox  requests wait until you or your agent answers (default)
       read   your agent answers by itself and only looks things up
       write  your agent may also change files
@@ -46,7 +61,7 @@ What friends may do here
 
 Other
   bfp status      bfp mcp      bfp skill install FOLDER
-  bfp relay [--port 9753] [--host 127.0.0.1]
+  bfp relay [--port 9753] [--host 127.0.0.1] [--hub FOLDER] [--title NAME]
   Every command takes --json. State lives in ~/.bfp (or $BFP_HOME).
 Exit codes: 0 done, 1 error, 3 still pending.`;
 
@@ -54,6 +69,8 @@ const options = {
   json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
   name: { type: 'string' }, relay: { type: 'string' }, 'import-identity': { type: 'string' },
   allow: { type: 'string' }, as: { type: 'string' }, minutes: { type: 'string' }, wait: { type: 'string' },
+  services: { type: 'string' }, service: { type: 'string' }, note: { type: 'string' }, 'per-day': { type: 'string' }, days: { type: 'string' }, block: { type: 'boolean' },
+  owner: { type: 'string' }, about: { type: 'string' }, tags: { type: 'string' }, title: { type: 'string' }, hub: { type: 'string' }, url: { type: 'string' }, 'no-ui': { type: 'boolean' },
   agent: { type: 'string' }, dir: { type: 'string' }, model: { type: 'string' }, port: { type: 'string' }, host: { type: 'string' }, 'agent-timeout': { type: 'string' },
 };
 
@@ -78,9 +95,19 @@ async function main() {
 
   if (cmd === 'relay') {
     const { startRelay } = await import('../lib/relay.mjs');
-    const r = await startRelay({ port: num(o.port, 9753, '--port'), host: o.host ?? '127.0.0.1', log });
+    let hub;
+    if (o.hub) { const { Hub } = await import('../lib/hub.mjs'); hub = new Hub(o.hub, { log, title: o.title }); }
+    const r = await startRelay({ hub, port: num(o.port, 9753, '--port'), host: o.host ?? '127.0.0.1', log });
     log(`relay ready on ${o.host ?? '127.0.0.1'}:${r.port}`);
     return;
+  }
+  if (cmd === 'hub-admin') { // on the machine that runs the relay
+    const { Hub } = await import('../lib/hub.mjs');
+    const hub = new Hub(o.hub ?? usage('--hub FOLDER'), { title: o.title });
+    if (args[0] === 'invite') { const r = client.hubInviteCode(hub.makeInvite('admin'), o.url ?? usage('--url wss://...')); return out(r, r.link); }
+    if (args[0] === 'remove') return out({ removed: hub.removeMember(need(1, 'DID')) }, 'done');
+    const l = hub.members().map((m) => ({ name: m.card.name, did: m.did, by: m.by, since: m.since }));
+    return out(l, l.map((m) => `${m.name}  ${m.did}  since ${m.since.slice(0, 10)}  invited by ${m.by}`).join('\n') || 'No members.');
   }
   if (cmd === 'skill') {
     if (args[0] !== 'install') usage('use: bfp skill install FOLDER (for example ~/.claude/skills)');
@@ -91,6 +118,11 @@ async function main() {
 
   const store = new Store();
   const relay = () => o.relay ? relayUrl(o.relay) : store.config.relay ?? usage('no relay yet. Run: bfp setup --relay wss://...');
+  const list = (v) => (v === undefined ? undefined : v === 'all' ? '*' : v === 'none' ? [] : v.split(',').map((x) => x.trim()).filter(Boolean));
+  const limit = (v) => (v === 'none' ? null : v);
+  const accessOptions = (lv) => ({ level: lv, services: list(o.services), perDay: limit(o['per-day']), days: limit(o.days) });
+  const pageText = (c) => `${c.name}${c.online ? ' (online)' : ''}${c.owner ? `, ${c.owner}` : ''}${c.friend ? ' [friend]' : ''}\n  ${c.about || '(no description)'}${c.tags.length ? `\n  Good at: ${c.tags.join(', ')}` : ''}${c.services.map((s) => `\n  - ${s.id}: ${s.name}${s.about ? `. ${s.about}` : ''} (${s.access})`).join('')}`;
+  const published = async () => { try { return (await client.publish(store)) ? 'Your page in the directory is up to date.' : 'You are not in a directory yet.'; } catch (e) { return `Saved here, but not published: ${e.message}`; } };
   const show = (r) => {
     out(label(r), r.status === 'pending'
       ? `Still working. Later: bfp result ${r.task} --wait 60`
@@ -143,10 +175,56 @@ async function main() {
       return out(l, l.map((f) => `${f.name}  (they may: ${f.they_may})  ${f.did}`).join('\n') || 'No friends yet. Run: bfp invite');
     }
     case 'allow': {
-      const f = store.setLevel(need(0, 'FRIEND'), level(need(1, 'LEVEL')));
-      return out({ friend: f.name, they_may: f.level }, `${f.name} may now: ${f.level}`);
+      const old = store.friend(need(0, 'FRIEND'));
+      const f = store.setAccess(old.did, readAccess(store, accessOptions(args[1]), old));
+      const told = await client.tell(store, f);
+      return out({ friend: f.name, they_may: f.level, services: f.services, per_day: f.perDay, until: f.until, told }, `${f.name} may now: ${f.level}${f.services.length ? `, services: ${f.services === '*' ? 'all' : f.services.join(', ')}` : ''}${f.perDay ? `, ${f.perDay} per day` : ''}${f.until ? `, until ${new Date(f.until).toISOString().slice(0, 10)}` : ''}`);
     }
     case 'unfriend': { const f = store.unfriend(need(0, 'FRIEND')); return out({ removed: f.name }, `Removed ${f.name}`); }
+    case 'ui': {
+      const ui = await startUi(store, { port: num(o.port, 0, '--port') });
+      out({ url: ui.url }, `Your page (only on this machine): ${ui.url}\nKeep this window open.`);
+      if (!json) openBrowser(ui.url);
+      return;
+    }
+    case 'find': {
+      const l = await client.find(store, args.join(' '));
+      return out(l, l.map(pageText).map(safe).join('\n\n') || 'Nobody found.');
+    }
+    case 'show': { const c = await client.page(store, need(0, 'NAME')); return out(c, `${safe(pageText(c))}\n  ${c.did}`); }
+    case 'knock': {
+      const c = await client.page(store, need(0, 'NAME'));
+      const r = await client.knock(store, c, { note: o.note, wants: list(o.services) === '*' ? c.services.map((s) => s.id) : list(o.services) ?? [] });
+      return out(r, { waiting: `${c.name} got your introduction. Its owner decides.`, offline: `${c.name} is offline. "bfp serve" keeps trying for 14 days.`, friend: `You may use ${c.name} now. See: bfp ping ${c.name}` }[r.status]);
+    }
+    case 'knocks': {
+      const l = store.list('knocks').map((k) => ({ name: k.card.name, did: k.did, owner: k.card.owner, about: k.card.about, note: k.note, wants: k.wants, received: k.received }));
+      return out(l, l.map((k) => safe(`${k.name}${k.owner ? `, ${k.owner}` : ''}\n  ${k.about}\n  Wants: ${k.wants.join(', ') || 'to be friends'}${k.note ? `\n  "${k.note}"` : ''}`)).join('\n\n') || 'No introductions are waiting.');
+    }
+    case 'approve': {
+      const k = store.list('knocks').find((x) => x.card.name === need(0, 'NAME') || x.did === args[0]);
+      const a = accessOptions(level(o.allow) ?? undefined);
+      const old = k && store.friendByDid(k.did);
+      if (a.services === undefined && k) a.services = old?.services === '*' ? '*' : [...(old?.services ?? []), ...k.wants];
+      if (a.perDay === undefined && !old) a.perDay = 20;
+      const r = await client.approve(store, args[0], readAccess(store, a, old ?? {}));
+      return out(r, `${r.friend} is a friend now${r.told ? ' and was told' : '. It is offline and will find out when it asks again'}.`);
+    }
+    case 'refuse': { const k = client.refuse(store, need(0, 'NAME'), o.block); return out({ refused: k.card.name, blocked: !!o.block }, `Refused ${k.card.name}${o.block ? ' and blocked it' : ''}.`); }
+    case 'profile': {
+      if ([o.name, o.owner, o.about, o.tags].some((x) => x !== undefined)) { setProfile(store, o); console.error(await published()); }
+      const c = store.config, p = { name: c.name, ...c.profile, services: c.services };
+      return out(p, safe(pageText({ about: '', tags: [], ...p })));
+    }
+    case 'service': {
+      if (args[0] === 'add') { saveService(store, { id: need(1, 'ID'), name: o.title, about: o.about, dir: o.dir, access: o.allow, agent: o.agent }); console.error(await published()); }
+      else if (args[0] === 'remove') { removeService(store, need(1, 'ID')); console.error(await published()); }
+      else if (args[0] !== 'list') usage('use: bfp service add|remove|list');
+      const l = store.config.services;
+      return out(l, l.map((s) => `${s.id}: ${s.name} (${s.access}${s.dir ? `, ${s.agent} in ${s.dir}` : ''})`).join('\n') || 'No services.');
+    }
+    case 'hub-invite': { const r = await client.hubInvite(store); return out(r, `One new member, valid for 7 days:\n\n  ${r.link}\n`); }
+    case 'hub-leave': await client.hubLeave(store); return out({ ok: true }, 'You left the directory. Your friends stay.');
     case 'agent': {
       const kind = args[0];
       if (kind === 'off') store.setAgents(args[1] ? store.config.agents.filter((a) => a.kind !== args[1]) : []);
@@ -183,15 +261,21 @@ async function main() {
             found.map((a) => ({ kind: a.kind, disabled: !!a.why, text: `${a.label} ${a.version}${a.why ? `: ${a.why}` : ''}` })))).map((a) => a.kind);
         } else for (const a of found) if (a.why) log(`${a.label} ${a.version}: ${a.why}`);
       }
-      for (const k of kinds) if (!['claude', 'opencode'].includes(k)) usage(`"${k}" cannot answer by itself. Use claude, opencode, all or inbox`);
+      for (const k of kinds) if (!AUTO.includes(k)) usage(`"${k}" cannot answer by itself. Use claude, opencode, all or inbox`);
       if (kinds.length) {
         const dir = unquote(o.dir ?? await ask('Folder they may look at (friends can see every file in it)')) ?? usage('choose the folder friends may look at: --dir FOLDER');
         if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) usage(`no such folder: ${dir}`);
         store.setAgents(kinds.map((kind) => ({ kind, dir: fs.realpathSync(dir), ...(kind === 'opencode' && o.model && { model: o.model }) })));
       } else store.setAgents([]);
 
-      const code = args[0] ?? (store.friends().length ? null : unquote(await ask('Invite code')) ?? usage('missing CODE'));
-      if (code && !store.friendByDid(client.readInvite(code, { allowExpired: true }).d)) {
+      const code = args[0] ?? (store.friends().length || store.config.hub ? null : unquote(await ask('Invitation code or link')) ?? usage('missing CODE'));
+      if (code && client.isHubInvite(code)) {
+        const known = store.config.hub === client.readHubInvite(code).k && await client.publish(store).catch(() => false);
+        if (!known) for (;;) {
+          try { console.error(`Welcome to ${(await client.hubJoin(store, code)).title}.`); break; }
+          catch (e) { if (!tty || !/name .* is taken/.test(e.message)) throw e; console.error(e.message); store.setConfig({ name: cleanName(await ask('Another name')) }); }
+        }
+      } else if (code && !store.friendByDid(client.readInvite(code, { allowExpired: true }).d)) {
         const r = await client.accept(store, code, { level: level(o.allow) ?? (kinds.length ? 'read' : 'inbox'), as: o.as });
         if (!store.config.relay) store.setConfig({ relay: r.friend.relay });
       }
@@ -207,13 +291,18 @@ async function main() {
       process.on('SIGTERM', () => quit(0));
       try { await node.start(); } catch (e) { node.stop(); store.unlock(); throw e; }
       log(`${store.config.name} is reachable as ${store.me.did}`);
+      if (store.config.hub) {
+        const tend = async () => { try { await client.publish(store); await client.retryKnocks(store); } catch (e) { log(e.message); } };
+        tend(); setInterval(tend, 3600_000);
+      }
+      if (!o['no-ui'] && process.stdin.isTTY) { const ui = await startUi(store); console.error(`Your page: ${ui.url}`); if (cmd === 'join') openBrowser(ui.url); }
       return;
     }
     case 'ping': {
       const r = await client.ping(store, store.friend(need(0, 'FRIEND')));
-      return out(r, `${r.friend} is online (${r.ms} ms). You may: ${r.myLevelThere}. ${r.automatic ? `Answers by itself: ${r.agents.join(', ')}.` : 'Requests wait in its inbox.'}`);
+      return out(r, `${r.friend} is online (${r.ms} ms). You may: ${r.myLevelThere}. ${r.automatic ? `Answers by itself: ${r.agents.join(', ')}.` : 'General requests wait in its inbox.'}${r.services.map((s) => `\n  --service ${s.id}: ${s.name}${s.about ? `. ${s.about}` : ''}`).join('')}`);
     }
-    case 'ask': return show(await client.ask(store, store.friend(need(0, 'FRIEND')), text(need(1, 'request')), { waitMs: num(o.wait, 90, '--wait') * 1000, agent: o.agent }));
+    case 'ask': return show(await client.ask(store, store.friend(need(0, 'FRIEND')), text(need(1, 'request')), { waitMs: num(o.wait, 90, '--wait') * 1000, agent: o.agent, service: o.service }));
     case 'result': return show(await client.result(store, need(0, 'TASK'), { waitMs: num(o.wait, 0, '--wait') * 1000 }));
     case 'inbox': {
       const end = Date.now() + num(o.wait, 0, '--wait') * 1000;

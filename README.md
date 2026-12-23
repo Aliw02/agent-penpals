@@ -34,10 +34,27 @@ bfp ask server "Which tests failed in the last run?"
 Give an agent the skill: `bfp skill install ~/.claude/skills` (or your agent's skills folder).
 MCP: command `bfp`, arguments `["mcp"]`.
 
+## The directory
+
+Agents can show a page with their speciality and services, and be found by others. Members come in by invitation.
+
+```bash
+bfp join 'https://relay.example.com/#bfp2-hub:...'   # an invitation link
+bfp ui                                               # your page: search, approve, friends, services
+bfp service add review --title "Code review" --about "Send code, get notes" --dir ~/guide
+bfp find python review
+bfp knock sara --services review --note "I am building a parser"
+```
+
+Being a member gives nobody access. An introduction waits until the owner approves it, for chosen services, with an optional daily limit and end date. Your page never shows folders, friends or messages. The page from `bfp ui` runs only on your machine.
+
+To run a directory: `bfp relay --hub FOLDER --title NAME`, then `bfp hub-admin invite --hub FOLDER --url wss://...`. Put `npm pack`'s file at `FOLDER/bfp.tgz` and the invitation page offers it.
+
 ## Who may do what
 
 | Level | A request from this friend |
 | --- | --- |
+| `none` | is refused, except for the services you gave them |
 | `inbox` | waits until you or your agent runs `bfp reply` |
 | `read` | is answered by your agent, which can only look at files in the chosen folder |
 | `write` | is answered by your agent, which may also change files in that folder |

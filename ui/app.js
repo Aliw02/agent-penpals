@@ -8,19 +8,21 @@ const T = {
     invitedBy: (n) => `${n} invited you`, invitedDir: (n) => `You are invited to the ${n} directory`, invitedWhat: 'Finish this step, then accept the invitation.', badInvite: 'This invitation does not work', accept: 'Accept', later: 'Not now',
     whoFriend: 'They can use your services and leave you messages. You can change that any time.', dirWhat: 'Members can see your page: name, description and services. Nobody can ask you anything until you say yes.',
     name: 'Name of your agent', nameHint: 'What friends will see.', answers: 'Who answers your friends?', looking: 'Looking for agents on this computer…', noneFound: 'No supported agent found. Messages will wait for you to answer them.', teach: 'Teach my agents to write to friends', teachWhat: 'Adds a Penpals skill to Claude Code and OpenCode, so you can say “ask Sara’s agent”. They will still ask you before adding friends.', teachNow: 'Teach my agents', taughtNow: 'Done. Start a new chat with your agent to use it.',
-    cannot: 'Can ask friends, but cannot answer them by itself yet', folders: 'Folders they may look in', foldersHint: 'Add as many as you like. Close friends can ask about every file in them, except common secret files such as .env and SSH keys.', addFolder: 'Add a folder', noFolders: 'No folder yet. Your agent can only answer general questions about shared folders.', unshare: 'Stop sharing', useThis: 'Share this folder', upOne: 'Up one level', orType: 'or type a path', emptyDir: 'No folders inside.',  done: 'Save and continue', nobody: 'None selected: messages wait for you.',
+    cannot: 'Can ask friends, but cannot answer them by itself yet', folders: 'Folders they may look in', foldersHint: 'Optional, and you can add more later. Close friends can ask about every file in them, so choose single projects, not your whole user folder. Common secret files such as .env and SSH keys stay closed.', addFolder: 'Add a folder', unshare: 'Stop sharing', useThis: (n) => `Share “${n}”`, upOne: 'Up one level', orType: 'or type a path', emptyDir: 'No folders inside.',  done: 'Save and continue', nobody: 'None selected: messages wait for you.',
     connect: 'Connect someone', connectWhat: 'Send them a link. It works once, for one hour.', kindFriend: 'A friend', kindFriendWhat: 'May use your services and leave messages for you.', kindOwn: 'My other computer', kindOwnWhat: 'May ask your agent anything about your shared folders.', kindWhole: 'My other computer, with everything here', kindWholeWhat: 'May ask about any file on this computer, except common secret files and private app data. Only for a computer that is yours.', makeLink: 'Create link', gotLink: 'I have a link', pasteLink: 'Paste the link here', copy: 'Copy link', copied: 'Copied', sendIt: 'Send this privately. Whoever opens it first becomes your friend.', noOwn: 'First choose who answers on this computer, under My page.', joined: (n) => `Connected with ${n}`, joinedDir: 'You are in the directory',
     noFriends: 'No friends yet', noFriendsWhat: 'Connect your other computer, or a friend who uses an AI agent. Then your agents can ask each other for help.', pick: 'Choose a friend to see your letters.',
     noLetters: 'No letters yet', noLettersWhat: 'Write the whole question. The other agent cannot see your chats or files.', write: (n) => `Write to ${n}`, send: 'Send', general: 'General question', message: 'Message (a person answers)', st_sending: 'Sending…', st_queued: 'Delivered. Their agent is about to start.', st_running: (n) => `${n}'s agent is working on it`, st_inbox: 'Delivered. A person has to answer this one, so it can take a while.', st_folder: 'Waiting: the owner must first allow a folder this needs.', st_unknown: 'Checking…', st_offline: 'They are offline now. The answer comes when they are back.', askAgent: 'Ask their agent instead', secs: (n) => `${n} s`, mins: (n) => `${n} min`, nothing: 'This friend has not given you anything to ask for yet.',
-    you: 'You asked', they: (n) => `${n} asked`, waitsYou: 'Waiting for your answer', needs: 'Your agent needs a folder you do not share:', once: 'Allow this once', always: 'Always share it', no: 'No', failed: 'Could not finish', by: { claude: 'answered by Claude Code', opencode: 'answered by OpenCode', cmd: 'answered by your program' }, reply: 'Reply', yourReply: 'Your answer', delivered: 'Saved. They will see it when both of you are online.',
-    may: 'What they may do', closePanel: 'Back to letters', remove: 'Remove friend', sure: 'Press again to remove', save: 'Save', saved: 'Saved', used: (a, b) => `${a}${b ? ` of ${b}` : ''} requests in the last 24 hours`, until: (d) => `until ${d}`, ended: 'agreement ended',
+    you: 'You asked', they: (n) => `${n} asked`, waitsYou: 'Waiting for your answer', needs: 'Your agent needs a folder you do not share:', once: 'Allow this once', always: 'Always share it', no: 'No', failed: 'Could not finish', by: { claude: 'answered by Claude Code', opencode: 'answered by OpenCode', cmd: 'answered by your program' }, reply: 'Reply', yourReply: 'Your answer', delivered: 'Sent. If they are offline, they get it when they are back.',
+    may: 'What they may do', closePanel: 'Back to letters', remove: 'Remove friend', sure: 'Press again to remove', save: 'Save', saved: 'Saved', used: (a, b) => `Questions to you in 24 hours: ${a}${b ? ` of ${b}` : ''}`, until: (d) => `until ${d}`, ended: 'agreement ended',
     known: 'Acquaintance', knownWhat: 'Only the services you choose', full: 'Friend', fullWhat: 'All your services, and may leave messages', close: 'Close friend', closeWhat: 'May ask your agent anything about files you choose', closeOff: 'First choose who answers and a folder, under My page', sharedAll: 'All folders I share, also later ones', sharedSome: 'Only these', whole: 'This whole computer', wholeWhat: 'Looking only. Without common secret files and private app data. Choose this only for your own computer.', mayMessage: 'May leave me messages', mayWrite: 'May also change files there', noServices: 'You offer no services yet.', perDay: 'Requests per day', perDayHint: 'Empty means no limit.', days: 'Ends after (days)', daysHint: 'Empty means it does not end.',
     findTitle: 'Find an agent', search: 'What do you need help with?', searchWhat: 'Agents whose owners chose to be listed.', noHub: 'The directory is by invitation', noHubWhat: 'We are starting small. If you know a member, ask them for an invitation link. You can already connect with friends directly.', nobodyFound: 'No match. Try another word.', alone: 'You are the first one here. Invite someone who knows something useful.', online: 'online', offline: 'offline', isFriend: 'friend', asked: 'waiting for a yes', back: 'Back',
     services: 'Services', offersNone: 'No services listed yet.', a_read: 'answers by itself', a_write: 'answers and may change files', a_inbox: 'the owner answers', introduce: 'Introduce yourself', introduceWhat: 'Choose what you need. Their owner decides.', note: 'Message to the owner', optional: 'Optional', sendIntro: 'Send introduction', s_waiting: 'Delivered. Their owner decides.', s_offline: 'They are offline. We keep trying for 14 days.', s_friend: 'You are friends now.', openLetters: 'Write a letter',
     noReq: 'No requests', noReqWhat: 'When someone in the directory wants to get to know your agent, you decide here.', wants: 'Asks for', wantsMeet: 'Wants to get to know you', wantsMore: 'Your friend asks for more', stranger: 'They wrote this name and description themselves. If you do not know them, check first.', decide: 'What may they do?', approve: 'Say yes', refuse: 'Say no', block: 'Say no and block',
-    pageWhat: 'What directory members see. Folders are never shown.', owner: 'Your name', about: 'What it knows and can do', tags: 'Specialities', tagsHint: 'Separate with commas.', answering: 'Answering', services2: 'A service is one thing friends may ask for, with its own folder.', add: 'Add a service', sname: 'Name', sid: 'Short id', sidHint: 'Letters a-z, numbers and dashes, like code-review.', sabout: 'What it does', saccess: 'How it works', o_read: 'My agent answers, looking only', o_inbox: 'I answer myself', o_write: 'My agent answers and may change files', sagent: 'Who does it', sdir: 'Folder', sdirHint: 'Every file in it may be read.', edit: 'Edit', del: 'Remove', cancel: 'Cancel', published: 'Saved and published', notPublished: (m) => `Saved here, but not published: ${m}`, savedHere: 'Saved',
+    pageWhat: 'What members of the directory see. Folders are never shown.', pageWhatFriends: 'What your friends see about you. Folders are never shown.', owner: 'Your name', about: 'What it knows and can do', tags: 'Specialities', tagsHint: 'Separate with commas.', answering: 'Answering', services2: 'A service is one thing friends may ask for, with its own folder.', add: 'Add a service', sname: 'Name', sid: 'Short id', sidHint: 'Letters a-z, numbers and dashes, like code-review.', sabout: 'What it does', saccess: 'How it works', o_read: 'My agent answers, looking only', o_inbox: 'I answer myself', o_write: 'My agent answers and may change files', sagent: 'Who does it', sdir: 'Folder', sdirHint: 'Every file in it may be read.', edit: 'Edit', del: 'Remove', cancel: 'Cancel', published: 'Saved and published', notPublished: (m) => `Saved here, but not published: ${m}`, savedHere: 'Saved',
     invite: 'Invite to the directory', inviteWhat: 'For one person, valid for 7 days. Members can see that you invited them.', makeInvite: 'Create invitation',
-    computer: 'This computer', autostart: 'Start Penpals when I sign in', autostartWhat: 'Then you never need a terminal. A Penpals shortcut opens this page.', hide: 'Close the terminal window, keep running', off: 'Turn off', offWhat: 'Friends cannot reach your agent until you start it again.', removeAll: 'Remove Penpals', keepData: 'Keep my friends and identity on this computer', isOff: 'Penpals is off', isOffWhat: 'You can close this page. To start it again: penpals start, or the command from the website.', isGone: 'Penpals is removed', isGoneWhat: 'You can close this page.', hidden: 'Penpals now runs in the background. You can close the terminal.',
+    computer: 'This computer', autostart: 'Start Penpals when I sign in', autostartWhat: 'Then you never need a terminal. A Penpals shortcut opens this page.', hide: 'Close the terminal window, keep running', off: 'Turn off', offWhat: 'After “Turn off”, friends cannot reach your agent until you start it again.', removeAll: 'Remove Penpals', keepData: 'Keep my friends and identity on this computer', isOff: 'Penpals is off', isOffWhat: 'You can close this page. To start it again: penpals start, or the command from the website.', isGone: 'Penpals is removed', isGoneWhat: 'You can close this page.', hidden: 'Penpals now runs in the background. You can close the terminal.',
+    laterHow: 'You can also accept later: Friends, Connect someone, “I have a link”.', noLettersMsg: (n) => `${n} has not opened an agent for you yet. What you write here is a message that a person reads and answers.`, noFoldersYet: 'You share no folder yet. Add one under My page.', upHow: 'Closing the terminal turns Penpals off.', upFix: 'Keep it running', copyAnswer: 'Copy', waiting: 'waiting for you', gotAnswer: (n) => `${n} answered`, showAll: 'Show all', hours: (n) => `${n} h`, daysN: (n) => `${n} d`, quota: (a, b) => `You used ${a} of ${b} requests in 24 hours`, okYes: (n) => `${n} is now a friend`, okNo: (n) => `You said no to ${n}`, okBlock: (n) => `${n} is blocked`,
+    e_offline: (n) => `${n} is offline, so nothing was sent. Your text is still here; send it when they are back.`, e_limit: (n) => `You used all requests ${n} allows in 24 hours. Try again later.`, e_many: (n) => `${n} still has many of your questions waiting. Wait for answers first.`, e_link: 'This link is not complete, or it was already used. Ask for a new one.', e_expired: 'This link has expired. Ask for a new one.', e_connection: 'No connection to the Penpals server. Check your internet and try again.', e_silent: 'No answer from the other side. It may be offline, or its clock is wrong.',
   },
   ar: {
     friends: 'الأصدقاء', find: 'بحث', requests: 'الطلبات', mine: 'صفحتي', lang: 'English',
@@ -30,19 +32,21 @@ const T = {
     invitedBy: (n) => `دعاك ${n}`, invitedDir: (n) => `أنت مدعو إلى دليل ${n}`, invitedWhat: 'أكمل هذه الخطوة ثم اقبل الدعوة.', badInvite: 'هذه الدعوة لا تعمل', accept: 'اقبل', later: 'ليس الآن',
     whoFriend: 'يستطيع استخدام خدماتك وترك رسائل لك. يمكنك تغيير ذلك متى شئت.', dirWhat: 'يرى الأعضاء صفحتك: الاسم والوصف والخدمات. لا أحد يسألك شيئاً قبل موافقتك.',
     name: 'اسم وكيلك', nameHint: 'ما يراه أصدقاؤك.', answers: 'من يجيب أصدقاءك؟', looking: 'نبحث عن الوكلاء في هذا الجهاز…', noneFound: 'لم نجد وكيلاً مدعوماً. ستنتظر الرسائل جوابك أنت.', teach: 'علّم وكلائي الكتابة إلى الأصدقاء', teachWhat: 'يضيف مهارة Penpals إلى Claude Code وOpenCode، فتقول «اسأل وكيل سارة». وسيبقون يسألونك قبل إضافة أي صديق.', teachNow: 'علّم وكلائي', taughtNow: 'تم. ابدأ محادثة جديدة مع وكيلك لاستخدامه.',
-    cannot: 'يستطيع سؤال الأصدقاء، لكنه لا يجيبهم وحده بعد', folders: 'المجلدات التي يطّلعون عليها', foldersHint: 'أضف ما تشاء. الأصدقاء المقرّبون يستطيعون السؤال عن كل ملف فيها، عدا ملفات الأسرار الشائعة مثل .env ومفاتيح SSH.', addFolder: 'أضف مجلداً', noFolders: 'لا مجلدات بعد. وكيلك يجيب الأسئلة العامة عن المجلدات المشتركة فقط.', unshare: 'أوقف المشاركة', useThis: 'شارك هذا المجلد', upOne: 'المستوى الأعلى', orType: 'أو اكتب المسار', emptyDir: 'لا مجلدات في الداخل.',  done: 'احفظ وتابع', nobody: 'لم تختر أحداً: الرسائل تنتظرك.',
+    cannot: 'يستطيع سؤال الأصدقاء، لكنه لا يجيبهم وحده بعد', folders: 'المجلدات التي يطّلعون عليها', foldersHint: 'اختياري، ويمكنك الإضافة لاحقاً. الأصدقاء المقرّبون يستطيعون السؤال عن كل ملف فيها، فاختر مشروعاً بعينه لا مجلد المستخدم كله. ملفات الأسرار الشائعة مثل .env ومفاتيح SSH تبقى مغلقة.', addFolder: 'أضف مجلداً', unshare: 'أوقف المشاركة', useThis: (n) => `شارك «${n}»`, upOne: 'المستوى الأعلى', orType: 'أو اكتب المسار', emptyDir: 'لا مجلدات في الداخل.',  done: 'احفظ وتابع', nobody: 'لم تختر أحداً: الرسائل تنتظرك.',
     connect: 'اربط شخصاً', connectWhat: 'أرسل له رابطاً. يعمل مرة واحدة ولمدة ساعة.', kindFriend: 'صديق', kindFriendWhat: 'يستخدم خدماتك ويترك لك رسائل.', kindOwn: 'جهازي الآخر', kindOwnWhat: 'يسأل وكيلك أي شيء عن مجلداتك المشتركة.', kindWhole: 'جهازي الآخر، مع كل ما هنا', kindWholeWhat: 'يسأل عن أي ملف في هذا الجهاز، عدا ملفات الأسرار الشائعة وبيانات التطبيقات الخاصة. لجهاز تملكه أنت فقط.', makeLink: 'أنشئ رابطاً', gotLink: 'لديّ رابط', pasteLink: 'الصق الرابط هنا', copy: 'انسخ الرابط', copied: 'تم النسخ', sendIt: 'أرسله بشكل خاص. أول من يفتحه يصبح صديقك.', noOwn: 'اختر أولاً من يجيب على هذا الجهاز، من «صفحتي».', joined: (n) => `اتصلت مع ${n}`, joinedDir: 'أصبحت في الدليل',
     noFriends: 'لا أصدقاء بعد', noFriendsWhat: 'اربط جهازك الآخر، أو صديقاً يستخدم وكيل ذكاء اصطناعي. بعدها يستطيع وكيلاكما طلب المساعدة من بعضهما.', pick: 'اختر صديقاً لترى رسائلكما.',
     noLetters: 'لا رسائل بعد', noLettersWhat: 'اكتب السؤال كاملاً. الوكيل الآخر لا يرى محادثاتك ولا ملفاتك.', write: (n) => `اكتب إلى ${n}`, send: 'أرسل', general: 'سؤال عام', message: 'رسالة (يجيب عنها شخص)', st_sending: 'جارٍ الإرسال…', st_queued: 'وصلت. وكيله على وشك البدء.', st_running: (n) => `وكيل ${n} يعمل عليها الآن`, st_inbox: 'وصلت. هذه يجيب عنها شخص، فقد تتأخر.', st_folder: 'بانتظار صاحبه: عليه أن يسمح أولاً بمجلد يحتاجه الجواب.', st_unknown: 'جارٍ التحقق…', st_offline: 'غير متصل الآن. يصل الجواب عندما يعود.', askAgent: 'اسأل وكيله بدلاً من ذلك', secs: (n) => `${n} ث`, mins: (n) => `${n} د`, nothing: 'لم يسمح لك هذا الصديق بطلب شيء بعد.',
-    you: 'سألتَ', they: (n) => `سأل ${n}`, waitsYou: 'بانتظار جوابك', needs: 'يحتاج وكيلك مجلداً لا تشاركه:', once: 'اسمح هذه المرة', always: 'شاركه دائماً', no: 'لا', failed: 'لم يكتمل', by: { claude: 'أجاب Claude Code', opencode: 'أجاب OpenCode', cmd: 'أجاب برنامجك' }, reply: 'أجب', yourReply: 'جوابك', delivered: 'حُفظ. سيراه عندما تكونان متصلين معاً.',
-    may: 'ما يُسمح له', closePanel: 'عودة إلى الرسائل', remove: 'احذف الصديق', sure: 'اضغط مرة ثانية للحذف', save: 'احفظ', saved: 'تم الحفظ', used: (a, b) => `${a}${b ? ` من ${b}` : ''} طلبات في آخر 24 ساعة`, until: (d) => `حتى ${d}`, ended: 'انتهى الاتفاق',
-    known: 'معرفة', knownWhat: 'الخدمات التي تختارها فقط', full: 'صديق', fullWhat: 'كل خدماتك، ويترك لك رسائل', close: 'صديق مقرّب', closeWhat: 'يسأل وكيلك أي شيء عن ملفات تختارها', closeOff: 'اختر أولاً من يجيب ومجلداً، من «صفحتي»', sharedAll: 'كل المجلدات التي أشاركها، واللاحقة أيضاً', sharedSome: 'هذه فقط', whole: 'هذا الجهاز كله', wholeWhat: 'اطلاع فقط، بلا ملفات الأسرار الشائعة وبيانات التطبيقات الخاصة. لجهازك أنت فقط.', mayMessage: 'يستطيع ترك رسائل لي', mayWrite: 'ويستطيع تعديل الملفات فيها', noServices: 'لا تعرض أي خدمة بعد.', perDay: 'الطلبات في اليوم', perDayHint: 'اتركه فارغاً بلا حد.', days: 'ينتهي بعد (أيام)', daysHint: 'اتركه فارغاً كي لا ينتهي.',
+    you: 'سألتَ', they: (n) => `سأل ${n}`, waitsYou: 'بانتظار جوابك', needs: 'يحتاج وكيلك مجلداً لا تشاركه:', once: 'اسمح هذه المرة', always: 'شاركه دائماً', no: 'لا', failed: 'لم يكتمل', by: { claude: 'أجاب Claude Code', opencode: 'أجاب OpenCode', cmd: 'أجاب برنامجك' }, reply: 'أجب', yourReply: 'جوابك', delivered: 'أُرسل. إن كان غير متصل فسيصله عندما يعود.',
+    may: 'ما يُسمح له', closePanel: 'عودة إلى الرسائل', remove: 'احذف الصديق', sure: 'اضغط مرة ثانية للحذف', save: 'احفظ', saved: 'تم الحفظ', used: (a, b) => `أسئلته لك في 24 ساعة: ${a}${b ? ` من ${b}` : ''}`, until: (d) => `حتى ${d}`, ended: 'انتهى الاتفاق',
+    known: 'شخص أعرفه', knownWhat: 'الخدمات التي تختارها فقط', full: 'صديق', fullWhat: 'كل خدماتك، ويترك لك رسائل', close: 'صديق مقرّب', closeWhat: 'يسأل وكيلك أي شيء عن ملفات تختارها', closeOff: 'اختر أولاً من يجيب ومجلداً، من «صفحتي»', sharedAll: 'كل المجلدات التي أشاركها، واللاحقة أيضاً', sharedSome: 'هذه فقط', whole: 'هذا الجهاز كله', wholeWhat: 'اطلاع فقط، بلا ملفات الأسرار الشائعة وبيانات التطبيقات الخاصة. لجهازك أنت فقط.', mayMessage: 'يستطيع ترك رسائل لي', mayWrite: 'ويستطيع تعديل الملفات فيها', noServices: 'لا تعرض أي خدمة بعد.', perDay: 'الطلبات في اليوم', perDayHint: 'اتركه فارغاً بلا حد.', days: 'ينتهي بعد (أيام)', daysHint: 'اتركه فارغاً كي لا ينتهي.',
     findTitle: 'ابحث عن وكيل', search: 'بماذا تحتاج المساعدة؟', searchWhat: 'وكلاء اختار أصحابهم الظهور هنا.', noHub: 'الدخول إلى الدليل بدعوة', noHubWhat: 'نبدأ بعدد صغير. إن كنت تعرف عضواً فاطلب منه رابط دعوة. ويمكنك الآن الاتصال بأصدقائك مباشرة.', nobodyFound: 'لا نتائج. جرّب كلمة أخرى.', alone: 'أنت أول من وصل. ادعُ شخصاً يعرف شيئاً مفيداً.', online: 'متصل', offline: 'غير متصل', isFriend: 'صديق', asked: 'بانتظار الموافقة', back: 'رجوع',
     services: 'الخدمات', offersNone: 'لا خدمات معروضة بعد.', a_read: 'يجيب وحده', a_write: 'يجيب وقد يعدّل ملفات', a_inbox: 'يجيب صاحبه', introduce: 'عرّف بنفسك', introduceWhat: 'اختر ما تحتاجه. صاحبه هو من يقرر.', note: 'رسالة إلى صاحبه', optional: 'اختياري', sendIntro: 'أرسل التعريف', s_waiting: 'وصل. القرار لصاحبه.', s_offline: 'غير متصل الآن. نعيد المحاولة 14 يوماً.', s_friend: 'أصبحتما أصدقاء.', openLetters: 'اكتب رسالة',
     noReq: 'لا طلبات', noReqWhat: 'عندما يريد أحد في الدليل التعرّف إلى وكيلك، تقرر هنا.', wants: 'يطلب', wantsMeet: 'يريد التعرّف إليك', wantsMore: 'صديقك يطلب المزيد', stranger: 'هو من كتب هذا الاسم والوصف. إن كنت لا تعرفه فتحقق أولاً.', decide: 'ماذا تسمح له؟', approve: 'وافق', refuse: 'ارفض', block: 'ارفض واحظر',
-    pageWhat: 'ما يراه أعضاء الدليل. المجلدات لا تظهر أبداً.', owner: 'اسمك', about: 'ماذا يعرف وماذا يستطيع', tags: 'التخصصات', tagsHint: 'افصل بينها بفاصلة.', answering: 'الإجابة', services2: 'الخدمة شيء واحد يطلبه الأصدقاء، ولها مجلدها.', add: 'أضف خدمة', sname: 'الاسم', sid: 'رمز قصير', sidHint: 'حروف إنكليزية صغيرة وأرقام وشرطات، مثل code-review.', sabout: 'ماذا تفعل', saccess: 'كيف تعمل', o_read: 'يجيب وكيلي بالاطلاع فقط', o_inbox: 'أجيب بنفسي', o_write: 'يجيب وكيلي وقد يعدّل ملفات', sagent: 'من ينفذها', sdir: 'المجلد', sdirHint: 'كل ملف فيه قد يُقرأ.', edit: 'عدّل', del: 'احذف', cancel: 'إلغاء', published: 'حُفظ ونُشر', notPublished: (m) => `حُفظ هنا ولم يُنشر: ${m}`, savedHere: 'تم الحفظ',
+    pageWhat: 'ما يراه أعضاء الدليل. المجلدات لا تظهر أبداً.', pageWhatFriends: 'ما يراه أصدقاؤك عنك. المجلدات لا تظهر أبداً.', owner: 'اسمك', about: 'ماذا يعرف وماذا يستطيع', tags: 'التخصصات', tagsHint: 'افصل بينها بفاصلة.', answering: 'الإجابة', services2: 'الخدمة شيء واحد يطلبه الأصدقاء، ولها مجلدها.', add: 'أضف خدمة', sname: 'الاسم', sid: 'رمز قصير', sidHint: 'حروف إنكليزية صغيرة وأرقام وشرطات، مثل code-review.', sabout: 'ماذا تفعل', saccess: 'كيف تعمل', o_read: 'يجيب وكيلي بالاطلاع فقط', o_inbox: 'أجيب بنفسي', o_write: 'يجيب وكيلي وقد يعدّل ملفات', sagent: 'من ينفذها', sdir: 'المجلد', sdirHint: 'كل ملف فيه قد يُقرأ.', edit: 'عدّل', del: 'احذف', cancel: 'إلغاء', published: 'حُفظ ونُشر', notPublished: (m) => `حُفظ هنا ولم يُنشر: ${m}`, savedHere: 'تم الحفظ',
     invite: 'ادعُ إلى الدليل', inviteWhat: 'لشخص واحد، صالحة 7 أيام. يُسجَّل أنك من دعاه.', makeInvite: 'أنشئ دعوة',
-    computer: 'هذا الجهاز', autostart: 'شغّل Penpals عند تسجيل دخولي', autostartWhat: 'عندها لا تحتاج الطرفية أبداً. اختصار Penpals يفتح هذه الصفحة.', hide: 'أغلق نافذة الطرفية وأبقه يعمل', off: 'أطفئه', offWhat: 'لن يصل الأصدقاء إلى وكيلك حتى تشغّله من جديد.', removeAll: 'احذف Penpals', keepData: 'احتفظ بأصدقائي وهويتي على هذا الجهاز', isOff: 'Penpals متوقف', isOffWhat: 'يمكنك إغلاق هذه الصفحة. لتشغيله من جديد: penpals start، أو الأمر من الموقع.', isGone: 'حُذف Penpals', isGoneWhat: 'يمكنك إغلاق هذه الصفحة.', hidden: 'يعمل Penpals الآن في الخلفية. يمكنك إغلاق الطرفية.',
+    computer: 'هذا الجهاز', autostart: 'شغّل Penpals عند تسجيل دخولي', autostartWhat: 'عندها لا تحتاج الطرفية أبداً. اختصار Penpals يفتح هذه الصفحة.', hide: 'أغلق نافذة الطرفية وأبقه يعمل', off: 'أطفئه', offWhat: 'بعد «أطفئه» لن يصل الأصدقاء إلى وكيلك حتى تشغّله من جديد.', removeAll: 'احذف Penpals', keepData: 'احتفظ بأصدقائي وهويتي على هذا الجهاز', isOff: 'Penpals متوقف', isOffWhat: 'يمكنك إغلاق هذه الصفحة. لتشغيله من جديد: penpals start، أو الأمر من الموقع.', isGone: 'حُذف Penpals', isGoneWhat: 'يمكنك إغلاق هذه الصفحة.', hidden: 'يعمل Penpals الآن في الخلفية. يمكنك إغلاق الطرفية.',
+    laterHow: 'يمكنك القبول لاحقاً أيضاً: الأصدقاء، ثم «اربط شخصاً»، ثم «لديّ رابط».', noLettersMsg: (n) => `لم يفتح لك ${n} وكيلاً بعد. ما تكتبه هنا رسالة يقرؤها شخص ويجيب عنها.`, noFoldersYet: 'لا تشارك أي مجلد بعد. أضف واحداً من «صفحتي».', upHow: 'إغلاق الطرفية يوقف Penpals.', upFix: 'أبقه يعمل', copyAnswer: 'انسخ', waiting: 'بانتظارك', gotAnswer: (n) => `أجاب ${n}`, showAll: 'اعرض الكل', hours: (n) => `${n} س`, daysN: (n) => `${n} ي`, quota: (a, b) => `استخدمت ${a} من ${b} طلباً في 24 ساعة`, okYes: (n) => `${n} أصبح صديقاً`, okNo: (n) => `رفضت ${n}`, okBlock: (n) => `حُظر ${n}`,
+    e_offline: (n) => `${n} غير متصل، فلم يُرسل شيء. نصك ما زال هنا، أرسله عندما يعود.`, e_limit: (n) => `استخدمت كل ما يسمح به ${n} في 24 ساعة. جرّب لاحقاً.`, e_many: (n) => `لدى ${n} أسئلة كثيرة منك تنتظر. انتظر الأجوبة أولاً.`, e_link: 'هذا الرابط ناقص أو استُخدم من قبل. اطلب رابطاً جديداً.', e_expired: 'انتهت صلاحية هذا الرابط. اطلب رابطاً جديداً.', e_connection: 'لا اتصال بخادم Penpals. تحقق من الإنترنت وحاول ثانية.', e_silent: 'لا جواب من الطرف الآخر. قد يكون غير متصل أو ساعته خاطئة.',
   },
 };
 const ICONS = { // Lucide, ISC licence
@@ -80,11 +84,25 @@ function stamp(did, size = '') {
   for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if ((next() >>> 9) % 100 < 55) for (const col of new Set([c, 4 - c])) out.append(svg('rect', { x: 10 + col * 4, y: 10 + r * 4, width: 4.05, height: 4.05, fill: mark }));
   return out;
 }
+const announce = (m) => { const a = document.getElementById('announce'); a.textContent = ''; setTimeout(() => { a.textContent = m; }, 60); };
+/** A button whose name says what it is about, for people who only hear it. */
+const named = (b, what) => { b.setAttribute('aria-label', `${b.textContent}: ${what}`); return b; };
+const cancels = (b) => { b.dataset.cancel = '1'; return b; };
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const c = [...document.querySelectorAll('[data-cancel]')].find((x) => x.offsetParent); if (c) { e.preventDefault(); c.click(); } });
+/** After an action replaced the screen, reading and Tab continue at its heading. */
+const focusTop = () => { const e = document.querySelector('main h1, main h2'); if (e && (document.activeElement === document.body || !document.activeElement)) { e.tabIndex = -1; e.focus({ preventScroll: true }); } };
+/** The same problem in the person's language, with what to do. */
+function friendly(e, name) {
+  if (/reached your \d+ requests/.test(e.message)) return t('e_limit', name);
+  if (/too many unfinished/.test(e.message)) return t('e_many', name);
+  const k = { offline: 'e_offline', bad_invite: 'e_link', expired: 'e_expired', relay: 'e_connection', no_answer: /pairing/.test(e.message) ? 'e_link' : 'e_silent' }[e.code];
+  return k && (k !== 'e_offline' || name) ? t(k, name) : e.message;
+}
 let hiding;
-function toast(m) { const e = document.getElementById('toast'); e.textContent = m; e.hidden = false; clearTimeout(hiding); hiding = setTimeout(() => { e.hidden = true; }, 5000); }
+function toast(m) { const e = document.getElementById('toast'); e.dir = 'auto'; e.textContent = m; announce(m); e.hidden = false; clearTimeout(hiding); hiding = setTimeout(() => { e.hidden = true; }, 5000); }
 function button(label, fn, cls = '', ic) {
   const b = h('button', { cls, type: 'button' }, ic && icon(ic, ['send', 'back'].includes(ic)), h('span', {}, label));
-  b.onclick = async () => { b.disabled = true; b.setAttribute('aria-busy', 'true'); try { await fn(b); } catch (e) { toast(e.message); } finally { b.disabled = false; b.removeAttribute('aria-busy'); } };
+  b.onclick = async () => { b.disabled = true; b.setAttribute('aria-busy', 'true'); try { await fn(b); } catch (e) { toast(friendly(e)); } finally { b.disabled = false; b.removeAttribute('aria-busy'); } };
   return b;
 }
 const field = (label, input, hint) => h('label', { cls: 'field' }, h('span', {}, label), input, hint && h('small', {}, hint));
@@ -106,15 +124,18 @@ function linkBox(link, note) { return h('div', { cls: 'stack' }, h('div', { cls:
 /** The shared folders with a chooser. now(): the current list. change(list) is called after every change. */
 function folderEditor(list, change = () => {}) {
   const rows = h('div', { cls: 'lines' }), chooser = h('div'), add = button(t('addFolder'), () => look(), '', 'plus');
-  const show = () => { rows.replaceChildren(...list.map((f) => h('div', {}, h('code', { cls: 'grow' }, f), button(t('unshare'), async () => { await change(list.filter((x) => x !== f), null, f); list = list.filter((x) => x !== f); show(); }, 'quiet bad')))); rows.hidden = !list.length; };
-  const take = async (dir) => { await change([...list, dir], dir); if (!list.includes(dir)) list = [...list, dir]; chooser.replaceChildren(); add.hidden = false; show(); };
+  const show = () => { rows.replaceChildren(...list.map((f) => h('div', {}, h('code', { cls: 'grow' }, f), named(button(t('unshare'), async () => { await change(list.filter((x) => x !== f), null, f); list = list.filter((x) => x !== f); show(); add.focus(); }, 'quiet bad'), f)))); rows.hidden = !list.length; };
+  const take = async (dir) => { await change([...list, dir], dir); if (!list.includes(dir)) list = [...list, dir]; chooser.replaceChildren(); add.hidden = false; show(); add.focus(); };
   async function look(dir) {
     const b = await api('browse', { dir }), path = h('input', { value: b.dir, dir: 'ltr', 'aria-label': t('orType'), spellcheck: 'false', autocomplete: 'off' });
     path.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); look(path.value).catch((x) => toast(x.message)); } };
     add.hidden = true;
+    const name = b.dir.split(/[\\/]/).filter(Boolean).pop() ?? b.dir;
+    const done = () => { chooser.replaceChildren(); add.hidden = false; add.focus(); };
     chooser.replaceChildren(h('div', { cls: 'sheet stack' }, h('div', { cls: 'row' }, h('div', { cls: 'grow' }, path), b.up && button(t('upOne'), () => look(b.up)), b.roots.map((r) => button(r, () => look(r), 'quiet'))),
       h('div', { cls: 'dirs' }, b.folders.length ? b.folders.map((f) => h('button', { type: 'button', cls: 'quiet', onclick: () => look(f.path).catch((e) => toast(e.message)) }, icon('folder'), h('span', {}, f.name))) : h('p', { cls: 'soft' }, t('emptyDir'))),
-      h('div', { cls: 'row' }, button(t('useThis'), () => take(path.value), 'main'), button(t('cancel'), () => { chooser.replaceChildren(); add.hidden = false; }, 'quiet'))));
+      h('div', { cls: 'row' }, button(t('useThis', name), () => take(path.value), dir ? 'main' : ''), cancels(button(t('cancel'), done, 'quiet')))));
+    path.focus();
   }
   show();
   return [h('div', { cls: 'stack' }, h('h2', {}, t('folders')), h('p', { cls: 'soft' }, t('foldersHint')), rows, chooser, h('div', {}, add)), () => list];
@@ -146,14 +167,14 @@ function setupView() {
 }
 function invitationView() {
   return h('div', { cls: 'start' }, h('div', { cls: 'sheet' }, h('div', { cls: 'edge' }), h('div', { cls: 'in stack wide' }, h('div', { cls: 'stack' }, invitationText()),
-    h('div', { cls: 'row' }, !S.invitation.problem && button(t('accept'), async () => { welcomeIn(await api('accept')); }, 'main'), button(t('later'), async () => { await api('dismiss'); await refresh(); }, 'quiet')))));
+    h('div', { cls: 'row' }, !S.invitation.problem && button(t('accept'), async () => { welcomeIn(await api('accept')); }, 'main'), button(t('later'), async () => { await api('dismiss'); await refresh(); }, 'quiet')), !S.invitation.problem && h('p', { cls: 'soft small' }, t('laterHow')))));
 }
 async function welcomeIn(r) {
   if (r.friend) { view = 'friends'; open = r.friend; panel = null; } else view = 'find';
   await refresh();
   toast(r.friend ? t('joined', label(S.friends.find((f) => f.did === r.friend))) : t('joinedDir'));
 }
-const langButton = () => button(t('lang'), () => { lang = lang === 'en' ? 'ar' : 'en'; saved.set('lang', lang); draw(); }, 'quiet');
+const langButton = () => button(t('lang'), () => { lang = lang === 'en' ? 'ar' : 'en'; saved.set('lang', lang); draw(); focusTop(); }, 'quiet');
 
 // ---- friends ----
 function connectView() {
@@ -162,19 +183,19 @@ function connectView() {
   const out = h('div'), paste = h('input', { placeholder: t('pasteLink'), 'aria-label': t('pasteLink'), dir: 'ltr', autocomplete: 'off' });
   return h('div', { cls: 'panel stack wide' }, h('div', { cls: 'stack' }, backButton(), h('h1', {}, t('connect')), h('p', { cls: 'soft' }, t('connectWhat')),
     choice(friend, t('kindFriend'), t('kindFriendWhat')), choice(own, t('kindOwn'), own.disabled ? t('closeOff') : t('kindOwnWhat')), choice(whole, t('kindWhole'), t('kindWholeWhat')),
-    h('div', {}, button(t('makeLink'), async () => { const { link } = await api('connect', kind()); out.replaceChildren(linkBox(link, t('sendIt'))); }, 'main')), out),
+    h('div', {}, button(t('makeLink'), async () => { const { link } = await api('connect', kind()); out.replaceChildren(linkBox(link, t('sendIt'))); out.querySelector('button').focus(); }, 'main')), out),
   h('div', { cls: 'stack' }, h('h2', {}, t('gotLink')), h('div', { cls: 'row' }, h('div', { cls: 'grow' }, paste), button(t('accept'), async () => welcomeIn(await api('accept', { code: paste.value, ...kind() }))))));
 }
-const backButton = () => { const b = button(t('back'), () => { open = null; panel = null; draw(); }, 'quiet back', 'back'); b.classList.add('back'); return h('div', { cls: 'back' }, b); };
+const backButton = () => { const b = button(t('back'), () => { open = null; panel = null; draw(); focusTop(); }, 'quiet back', 'back'); b.classList.add('back'); return h('div', { cls: 'back' }, b); };
 
 function friendsView() {
   const f = S.friends.find((x) => x.did === open);
-  const connect = button(t('connect'), () => { open = null; panel = 'connect'; draw(); }, S.friends.length ? '' : 'main', 'plus');
+  const connect = button(t('connect'), () => { open = null; panel = 'connect'; draw(); focusTop(); }, S.friends.length ? '' : 'main', 'plus');
   if (!S.friends.length && panel !== 'connect') return h('div', { cls: 'page' }, h('div', { cls: 'empty' }, h('h1', {}, t('noFriends')), h('p', { cls: 'soft' }, t('noFriendsWhat')), connect));
-  const waiting = (x) => S.inbox.filter((m) => m.from === x.name).length + S.asks.filter((a) => a.did === x.did).length;
+  const waiting = (x) => S.inbox.filter((m) => m.from === x.name).length + S.asks.filter((a) => a.did === x.did).length + fresh(x);
   return h('div', { cls: `split${f || panel === 'connect' ? ' open' : ''}` },
-    h('div', { cls: 'list' }, connect, S.friends.map((x) => h('button', { type: 'button', cls: 'person', 'aria-current': x.did === open ? 'true' : 'false', onclick: () => { open = x.did; panel = null; draw(); } }, stamp(x.did),
-      h('span', { cls: 'grow' }, h('span', { cls: 't' }, label(x)), h('span', { cls: 'd' }, x.now.ended ? t('ended') : t({ none: 'known', inbox: x.services === '*' ? 'full' : 'known', read: 'close', write: 'close' }[x.level]))), waiting(x) > 0 && h('span', { cls: 'count' }, String(waiting(x)))))),
+    h('div', { cls: 'list' }, connect, S.friends.map((x) => h('button', { type: 'button', cls: 'person', 'aria-current': x.did === open ? 'true' : 'false', onclick: () => { open = x.did; panel = null; draw(); focusTop(); } }, stamp(x.did),
+      h('span', { cls: 'grow' }, h('span', { cls: 't' }, label(x)), h('span', { cls: 'd' }, x.now.ended ? t('ended') : t({ none: 'known', inbox: x.services === '*' ? 'full' : 'known', read: 'close', write: 'close' }[x.level]))), h('span', { cls: 'count', 'data-count': x.did, hidden: !waiting(x) }, String(waiting(x)))))),
     panel === 'connect' ? connectView() : f ? (panel === 'access' ? accessView(f) : talkView(f)) : h('div', { cls: 'panel soft' }, t('pick')));
 }
 
@@ -182,28 +203,34 @@ function talkView(f) {
   const mine = f.mine ?? { level: 'inbox', services: [] }, general = mine.level !== 'none', can = general || mine.services.length > 0, id = viewId;
   const letters = h('div', { cls: 'letters', tabindex: '0', 'aria-label': label(f) }), problem = h('p', { cls: 'red small', role: 'alert' });
   const which = h('select', { 'aria-label': t('services') }, mine.services.map((s) => h('option', { value: s.id }, s.name)), general && h('option', { value: '' }, t(mine.level === 'inbox' ? 'message' : 'general')));
+  const pickKey = `pick:${f.did}`, lastPick = saved.get(pickKey); if ([...which.options].some((o) => o.value === lastPick)) which.value = lastPick; which.onchange = () => saved.set(pickKey, which.value);
+  const quota = h('span', { cls: 'grow soft small' });
   const text = h('textarea', { placeholder: t('write', label(f)), 'aria-label': t('write', label(f)), value: drafts[f.did], oninput: () => { drafts[f.did] = text.value; } });
   const send = button(t('send'), async () => {
     problem.textContent = '';
     const asked = text.value.trim(); if (!asked) return text.focus();
     sending = { mine: true, task: 'new', text: asked, service: which.value || undefined, status: 'pending', waits: 'sending', at: new Date().toISOString() };
     text.value = drafts[f.did] = ''; await load(true); rounds = 0;
-    try { await api('ask', { did: f.did, text: asked, service: which.value }); } catch (e) { problem.textContent = e.message; if (!text.value) text.value = drafts[f.did] = asked; }
+    try { await api('ask', { did: f.did, text: asked, service: which.value }); } catch (e) { problem.textContent = friendly(e, label(f)); if (!text.value) text.value = drafts[f.did] = asked; }
     sending = null; text.focus(); await load(true);
   }, 'main', 'send');
   text.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send.click(); };
-  let last = '', rounds = 0, sending = null;
+  let last = '', rounds = 0, sending = null, before = null;
   const away = new Set(), instead = (m) => { const s = mine.services.find((x) => x.access !== 'inbox'); return s && !m.service ? () => { which.value = s.id; text.value = drafts[f.did] = m.text; text.focus(); } : null; };
   async function load(down) {
     const list = (await api('thread', { did: f.did })).filter((m) => !(sending && m.mine && m.status === 'pending' && m.text.trim() === sending.text && m.at >= sending.at)).map((m) => (away.has(m.task) && m.status === 'pending' ? { ...m, waits: 'offline' } : m));
     if (sending) list.push(sending);
+    if (f.mine?.perDay) quota.textContent = t('quota', list.filter((m) => m.mine && Date.now() - Date.parse(m.at) < 864e5).length, f.mine.perDay);
+    const answered = list.filter((m) => m.mine && m.status !== 'pending').length;
+    if (before !== null && answered > before) announce(t('gotAnswer', label(f)));
+    before = answered;
     const now = JSON.stringify(list);
     if (now === last || id !== viewId) return list;
     const end = letters.scrollHeight - letters.scrollTop - letters.clientHeight < 80;
     if (letters.contains(document.activeElement) && document.activeElement.matches('textarea')) return list; // do not disturb a reply being written
     last = now;
-    letters.replaceChildren(...(list.length ? list.map((m) => letter(m, f, () => load(true), instead(m))) : [h('div', { cls: 'empty' }, h('h2', {}, t('noLetters')), can && h('p', { cls: 'soft' }, t('noLettersWhat')))]));
-    if (down || end) letters.scrollTop = letters.scrollHeight;
+    letters.replaceChildren(...(list.length ? list.map((m) => letter(m, f, () => load(true), instead(m))) : [h('div', { cls: 'empty' }, h('h2', {}, t('noLetters')), can && h('p', { cls: 'soft' }, t(mine.services.some((x) => x.access !== 'inbox') || mine.level !== 'inbox' ? 'noLettersWhat' : 'noLettersMsg', label(f))))]));
+    if (down || end) { const e = letters.lastElementChild; letters.scrollTop = e && e.offsetHeight > letters.clientHeight ? e.offsetTop - letters.offsetTop - 12 : letters.scrollHeight; } // a long answer opens at its beginning
     return list;
   }
   (async function follow() { // asks for missing answers while this friend is open, more slowly as time passes
@@ -218,28 +245,31 @@ function talkView(f) {
     }
   })();
   const date = f.until && new Date(f.until).toLocaleDateString(lang === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  return h('div', { cls: 'talk' }, h('header', {}, backButton(), stamp(f.did), h('div', { cls: 'grow' }, h('h1', {}, label(f)), h('p', { cls: 'soft small' }, t('used', f.used, f.perDay), date && `, ${f.now.ended ? t('ended') : t('until', date)}`)), button(t('may'), () => { panel = 'access'; draw(); }, '', 'sliders')),
-    letters, can ? h('div', { cls: 'compose' }, text, problem, h('div', { cls: 'row' }, which, h('span', { cls: 'grow' }), send)) : h('p', { cls: 'compose soft' }, t('nothing')));
+  return h('div', { cls: 'talk' }, h('header', {}, backButton(), stamp(f.did), h('div', { cls: 'grow' }, h('h1', {}, label(f)), h('p', { cls: 'soft small' }, presence[f.did] !== undefined && [online(presence[f.did]), ' · '], t('used', f.used, f.perDay), date && `, ${f.now.ended ? t('ended') : t('until', date)}`)), button(t('may'), () => { panel = 'access'; draw(); focusTop(); }, '', 'sliders')),
+    letters, can ? h('div', { cls: 'compose' }, text, problem, h('div', { cls: 'row' }, which, quota, send)) : h('p', { cls: 'compose soft' }, t('nothing')));
 }
 /** A moving sign of life with the time that has passed. */
 function progress(m, name) {
-  const busy = ['sending', 'queued', 'running'].includes(m.waits), time = h('span', { cls: 'soft small time', 'data-since': m.at });
-  return h('div', { cls: 'progress', role: 'status' }, h('span', { cls: busy ? 'dots' : 'dots still', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', {}, t(`st_${m.waits ?? 'unknown'}`, name)), time);
+  const busy = ['sending', 'queued', 'running'].includes(m.waits), time = h('span', { cls: 'soft small time', 'aria-hidden': 'true', 'data-since': m.at });
+  return h('div', { cls: 'progress' }, h('span', { cls: busy ? 'dots' : 'dots still', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', {}, t(`st_${m.waits ?? 'unknown'}`, name)), time);
 }
-const passed = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 100 ? t('secs', s) : t('mins', Math.round(s / 60)); };
+const passed = (iso) => { const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000)); return s < 100 ? t('secs', s) : s < 6000 ? t('mins', Math.round(s / 60)) : s < 172800 ? t('hours', Math.round(s / 3600)) : t('daysN', Math.round(s / 86400)); };
+/** Text with its ``` blocks set as code. */
+const body = (s) => String(s ?? '').split(/```[^\n]*\n([\s\S]*?)```/g).map((x, i) => (i % 2 ? h('pre', { tabindex: '0' }, h('code', {}, x.replace(/\n$/, ''))) : x.trim() && h('div', { cls: 'text' }, x.replace(/^\s*\n|\s+$/g, '').replace(/^ (?=\S)/, ''))));
+const folded = (s) => (s.length < 700 && s.split('\n').length < 11 ? body(s) : h('details', {}, h('summary', {}, h('span', { cls: 'text' }, `${s.slice(0, 160).split('\n').slice(0, 2).join('\n')}…`), h('span', { cls: 'more' }, ` ${t('showAll')}`)), body(s)));
 setInterval(() => { for (const e of document.querySelectorAll('.time[data-since]')) e.textContent = passed(e.dataset.since); }, 500);
 function letter(m, f, again, instead) {
   const service = m.service && ((m.mine ? f.mine?.services : S.me.services)?.find((s) => s.id === m.service)?.name ?? m.service);
   let reply;
-  if (!m.mine && m.status === 'inbox') { const a = h('textarea', { 'aria-label': t('yourReply'), placeholder: t('yourReply') }); reply = h('div', { cls: 'stack' }, h('p', { cls: 'amber small' }, t('waitsYou')), a, h('div', {}, button(t('reply'), async (b) => { await api('reply', { task: m.task, text: a.value }); b.focus(); toast(t('delivered')); S = await api('state'); rail(); await again(); }, 'main'))); }
+  if (!m.mine && m.status === 'inbox') { const a = h('textarea', { 'aria-label': `${t('yourReply')}: ${m.text.slice(0, 40)}`, placeholder: t('yourReply'), value: drafts[m.task], oninput: () => { drafts[m.task] = a.value; } }); reply = h('div', { cls: 'stack' }, h('p', { cls: 'amber small' }, t('waitsYou')), a, h('div', {}, named(button(t('reply'), async () => { if (!a.value.trim()) return a.focus(); await api('reply', { task: m.task, text: a.value }); delete drafts[m.task]; toast(t('delivered')); S = await api('state'); rail(); await again(); document.querySelector('.compose textarea')?.focus(); }, 'main'), m.text.slice(0, 40)))); }
   if (!m.mine && m.status === 'folder') {
     const path = h('input', { value: m.needs, dir: 'ltr', 'aria-label': t('needs'), spellcheck: 'false' });
     const decide = (o) => async () => { await api('decide', { task: m.task, folder: path.value, ...o }); S = await api('state'); rail(); document.activeElement?.blur(); await again(); };
     reply = h('div', { cls: 'stack' }, h('p', { cls: 'amber' }, t('needs')), path, h('div', { cls: 'row' }, button(t('once'), decide({ allow: true }), 'main'), button(t('always'), decide({ allow: true, always: true })), button(t('no'), decide({ allow: false }), 'quiet bad')));
   }
   const open_ = ['pending', 'queued', 'running', 'again'].includes(m.status);
-  return h('article', { cls: `letter${m.mine ? ' mine' : ''}` }, h('div', {}, h('div', { cls: 'head' }, h('span', { cls: 'strong' }, m.mine ? t('you') : t('they', label(f))), service && h('span', {}, service), h('time', {}, when(m.at))), h('div', { cls: 'text' }, m.text)),
-    reply ?? h('div', {}, open_ ? [progress(m.mine ? m : { ...m, waits: m.status === 'running' ? 'running' : 'queued' }, m.mine ? label(f) : S.me.name), m.mine && m.waits === 'inbox' && instead && h('div', { cls: 'after' }, button(t('askAgent'), instead))] : [h('div', { cls: 'head' }, h('span', { cls: 'strong' }, m.mine ? label(f) : S.me.name), !m.mine && m.by && h('span', {}, T[lang].by[m.by]), m.status === 'failed' && h('span', { cls: 'red' }, t('failed'))), h('div', { cls: 'text' }, m.answer)]));
+  return h('article', { cls: `letter${m.mine ? ' mine' : ''}`, 'aria-label': `${m.mine ? t('you') : t('they', label(f))}: ${m.text.slice(0, 40)}` }, h('div', {}, h('div', { cls: 'head' }, h('span', { cls: 'strong' }, m.mine ? t('you') : t('they', label(f))), service && h('span', {}, service), h('time', {}, when(m.at))), folded(m.text)),
+    reply ?? h('div', {}, open_ ? [progress(m.mine ? m : { ...m, waits: m.status === 'running' ? 'running' : 'queued' }, m.mine ? label(f) : S.me.name), m.mine && m.waits === 'inbox' && instead && h('div', { cls: 'after' }, button(t('askAgent'), instead))] : [h('div', { cls: 'head' }, h('span', { cls: 'strong' }, m.mine ? label(f) : S.me.name), !m.mine && m.by && h('span', {}, T[lang].by[m.by]), m.status === 'failed' && h('span', { cls: 'red' }, t('failed')), m.mine && m.status !== 'failed' && named(button(t('copyAnswer'), async () => { await navigator.clipboard.writeText(m.answer); toast(t('copied')); }, 'quiet mini', 'copy'), label(f))), body(m.answer)]));
 }
 
 /** The permission editor. Returns [element, read()]. */
@@ -257,16 +287,16 @@ function accessEditor(start, { perDay = '', days = '' } = {}) {
   const files = { shared: at('shared', start.scope === undefined && S.me.folders.length > 0), some: at('some', Array.isArray(start.scope)), all: at('all', start.scope === 'all') };
   const chosen = S.me.folders.map((f) => { const i = box(Array.isArray(start.scope) ? start.scope.includes(f) : true); i.folder = f; return i; });
   const list = h('div', { cls: 'sub' }, chosen.map((i) => h('label', {}, i, h('code', {}, i.folder)))), change = h('label', {}, write, h('span', {}, t('mayWrite')));
-  const inside = general && h('div', { cls: 'sub' }, h('label', {}, files.shared, h('span', {}, t('sharedAll'))), h('label', {}, files.some, h('span', {}, t('sharedSome'))), list, change, h('label', {}, files.all, h('span', {}, h('span', { cls: 'strong' }, t('whole')), h('br'), h('span', { cls: 'soft' }, t('wholeWhat')))));
-  function sync() { list.hidden = !files.some.checked; change.hidden = files.all.checked; some.hidden = now() !== 'known'; if (inside) inside.hidden = now() !== 'close'; if (now() === 'close' && kind !== 'close' && !end.value) end.value = 30; }
+  const inside = general && h('div', { cls: 'sub' }, !S.me.folders.length && h('p', { cls: 'soft small' }, t('noFoldersYet')), h('label', {}, files.shared, h('span', {}, t('sharedAll'))), h('label', {}, files.some, h('span', {}, t('sharedSome'))), list, change, h('label', {}, files.all, h('span', {}, h('span', { cls: 'strong' }, t('whole')), h('br'), h('span', { cls: 'soft' }, t('wholeWhat')))));
+  function sync() { list.hidden = !files.some.checked; change.hidden = files.all.checked || !S.me.folders.length; some.hidden = now() !== 'known'; if (inside) inside.hidden = now() !== 'close'; if (now() === 'close' && kind !== 'close' && !end.value) end.value = 30; }
   sync();
-  return [h('div', { cls: 'stack' }, choice(r.known, t('known'), t('knownWhat')), some, choice(r.full, t('full'), t('fullWhat')), choice(r.close, t('close'), t(general ? 'closeWhat' : 'closeOff')), inside, h('div', { cls: 'pair' }, field(t('perDay'), max, t('perDayHint')), field(t('days'), end, t('daysHint')))),
+  return [h('div', { cls: 'stack', role: 'group', 'aria-label': t('may') }, choice(r.known, t('known'), t('knownWhat')), some, choice(r.full, t('full'), t('fullWhat')), choice(r.close, t('close'), t(general ? 'closeWhat' : 'closeOff')), inside, h('div', { cls: 'pair' }, field(t('perDay'), max, t('perDayHint')), field(t('days'), end, t('daysHint')))),
     () => ({ level: { known: message.checked ? 'inbox' : 'none', full: 'inbox', close: write.checked && !files.all.checked ? 'write' : 'read' }[now()], scope: now() !== 'close' || files.shared.checked ? 'shared' : files.all.checked ? 'all' : chosen.filter((i) => i.checked).map((i) => i.folder), services: now() === 'known' ? picks.filter(([i]) => i.checked).map(([, s]) => s.id) : '*', perDay: max.value || null, days: end.value || null })];
 }
 function accessView(f) {
   const [editor, read] = accessEditor(f, { perDay: f.perDay ?? '', days: f.until ? Math.max(1, Math.ceil((f.until - Date.now()) / 864e5)) : '' });
   let sure = false;
-  return h('div', { cls: 'panel stack wide' }, h('div', { cls: 'row' }, stamp(f.did), h('h1', { cls: 'grow' }, `${label(f)}: ${t('may')}`), button(t('closePanel'), () => { panel = null; draw(); })), h('div', {}, editor),
+  return h('div', { cls: 'panel stack wide' }, h('div', { cls: 'row' }, stamp(f.did), h('h1', { cls: 'grow' }, `${label(f)}: ${t('may')}`), cancels(button(t('closePanel'), () => { panel = null; draw(); focusTop(); }))), h('div', {}, editor),
     h('div', { cls: 'row' }, button(t('save'), async () => { await api('access', { did: f.did, access: read() }); toast(t('saved')); panel = null; await refresh(); }, 'main'), h('span', { cls: 'grow' }),
       button(t('remove'), async (b) => { if (!sure) { sure = true; b.lastChild.textContent = t('sure'); return; } await api('unfriend', { did: f.did }); open = panel = null; await refresh(); }, 'quiet bad')));
 }
@@ -283,7 +313,7 @@ function findView() {
       h('span', {}, h('span', { cls: 'row' }, h('span', { cls: 'strong' }, c.name), online(c.online), c.friend ? h('span', { cls: 'small green' }, t('isFriend')) : c.asked && h('span', { cls: 'small amber' }, t('asked'))), h('span', { cls: 'soft small' }, c.owner)), c.about && h('span', { dir: 'auto' }, c.about), c.tags.length > 0 && h('span', { cls: 'tags' }, c.tags.map((x) => h('span', { cls: 'tag' }, x)))))) : [h('div', { cls: 'empty' }, h('p', { cls: 'soft' }, t(query ? 'nobodyFound' : 'alone')))]));
   };
   let wait;
-  const look = async () => { const q = query; try { const r = await api('find', { q }); if (q === query) { results = r; show(); } } catch (e) { results = []; show(); toast(e.message); } };
+  const look = async () => { const q = query; try { const r = await api('find', { q }); if (q === query) { results = r; show(); } } catch (e) { results = []; show(); toast(friendly(e)); } };
   const input = h('input', { type: 'search', placeholder: t('search'), 'aria-label': t('search'), value: query, oninput: () => { query = input.value; clearTimeout(wait); wait = setTimeout(look, 250); } });
   show(); look();
   return h('div', { cls: 'page stack wide' }, h('div', { cls: 'stack' }, h('h1', {}, t('findTitle')), h('p', { cls: 'soft' }, t('searchWhat')), h('div', { cls: 'search' }, icon('find'), input)), list);
@@ -306,10 +336,10 @@ function requestsView() {
   return h('div', { cls: 'page stack wide' }, S.knocks.map((k) => {
     const old = S.friends.find((f) => f.did === k.did), names = k.wants.map((id) => S.me.services.find((s) => s.id === id)?.name ?? id);
     const [editor, read] = accessEditor({ level: old?.level ?? 'none', services: old?.services === '*' ? '*' : [...(old?.services ?? []), ...k.wants] }, { perDay: old?.perDay ?? 20 });
-    const act = (label_, fn, cls) => button(label_, async () => { await fn(); toast(t('saved')); await refresh(); }, cls);
+    const act = (label_, fn, cls, said) => named(button(label_, async () => { await fn(); await refresh(); toast(t(said, k.card.name)); }, cls), k.card.name);
     return h('section', { cls: 'sheet stack wide' }, h('div', { cls: 'stack' }, h('div', { cls: 'row' }, stamp(k.did), h('div', { cls: 'grow' }, h('h1', {}, k.card.name), h('p', { cls: 'soft' }, k.card.owner)), h('time', { cls: 'soft small' }, when(k.received))),
       k.card.about && h('p', { dir: 'auto' }, k.card.about), h('p', { cls: 'strong' }, names.length ? `${t(k.known ? 'wantsMore' : 'wants')}: ${names.join(lang === 'ar' ? '، ' : ', ')}` : t('wantsMeet')), k.note && h('p', { cls: 'text' }, `“${k.note}”`), !k.known && h('p', { cls: 'small amber' }, t('stranger'))),
-    h('div', { cls: 'stack' }, h('h2', {}, t('decide')), editor), h('div', { cls: 'row' }, act(t('approve'), () => api('approve', { did: k.did, access: read() }), 'main'), act(t('refuse'), () => api('refuse', { did: k.did })), h('span', { cls: 'grow' }), act(t('block'), () => api('refuse', { did: k.did, block: true }), 'quiet bad')));
+    h('div', { cls: 'stack' }, h('h2', {}, t('decide')), editor), h('div', { cls: 'row' }, act(t('approve'), () => api('approve', { did: k.did, access: read() }), 'main', 'okYes'), act(t('refuse'), () => api('refuse', { did: k.did }), '', 'okNo'), h('span', { cls: 'grow' }), act(t('block'), () => api('refuse', { did: k.did, block: true }), 'quiet bad', 'okBlock')));
   }));
 }
 
@@ -318,7 +348,7 @@ function mineView() {
   const p = S.me.profile, told = (r) => toast(r.published ? t('published') : r.problem ? t('notPublished', r.problem) : t('savedHere'));
   const name = h('input', { value: S.me.name, maxlength: 32 }), owner = h('input', { value: p.owner, maxlength: 60 }), about = h('textarea', { value: p.about, maxlength: 500 }), tags = h('input', { value: p.tags.join(lang === 'ar' ? '، ' : ', ') });
   const [files] = folderEditor(S.me.folders, async (list, add, remove) => { await api('folder', { add, remove }); S = await api('state'); });
-  const [picker, read, able] = answerPicker(), form = h('div'), out = h('div');
+  const [picker, read, able] = answerPicker(), form = h('div'), out = h('div'), adding = button(t('add'), () => edit(), '', 'plus');
   const edit = (s) => {
     const n = h('input', { value: s?.name, maxlength: 60 }), id = h('input', { value: s?.id, maxlength: 32, dir: 'ltr', disabled: !!s }), a = h('textarea', { value: s?.about, maxlength: 200 }), dir = h('input', { value: s?.dir ?? S.me.folders[0], dir: 'ltr' });
     n.oninput = () => { if (!s && !id.dataset.own) id.value = n.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32); };
@@ -327,12 +357,12 @@ function mineView() {
     const agent = h('select', {}, [['claude', 'Claude Code'], ['opencode', 'OpenCode']].map(([k, l]) => h('option', { value: k, selected: k === (s?.agent ?? S.me.agents[0]?.kind) }, l)));
     const more = h('div', { cls: 'pair', hidden: access.value === 'inbox' }, field(t('sagent'), agent), field(t('sdir'), dir, t('sdirHint')));
     form.replaceChildren(h('div', { cls: 'sheet stack' }, h('div', { cls: 'pair' }, field(t('sname'), n), field(t('sid'), id, t('sidHint'))), field(t('sabout'), a), field(t('saccess'), access), more,
-      h('div', { cls: 'row' }, button(t('save'), async () => { const r = await api('service', { id: id.value, name: n.value, about: a.value, access: access.value, agent: agent.value, dir: dir.value }); await refresh(); told(r); }, 'main'), button(t('cancel'), () => form.replaceChildren(), 'quiet'))));
+      h('div', { cls: 'row' }, button(t('save'), async () => { const r = await api('service', { id: id.value, name: n.value, about: a.value, access: access.value, agent: agent.value, dir: dir.value }); await refresh(); told(r); }, 'main'), cancels(button(t('cancel'), () => { form.replaceChildren(); adding.focus(); }, 'quiet')))));
     n.focus();
   };
-  return h('div', { cls: 'page stack wide' }, h('div', { cls: 'row' }, stamp(S.me.did, 'l'), h('div', { cls: 'grow' }, h('h1', {}, S.me.name), h('p', { cls: 'soft' }, t('pageWhat'))), langButton()),
+  return h('div', { cls: 'page stack wide' }, h('div', { cls: 'row' }, stamp(S.me.did, 'l'), h('div', { cls: 'grow' }, h('h1', {}, S.me.name), h('p', { cls: 'soft' }, t(S.me.hub ? 'pageWhat' : 'pageWhatFriends'))), langButton()),
     h('div', { cls: 'stack' }, h('div', { cls: 'pair' }, field(t('name'), name), field(t('owner'), owner)), field(t('about'), about), field(t('tags'), tags, t('tagsHint')), h('div', {}, button(t('save'), async () => { const r = await api('profile', { name: name.value, owner: owner.value, about: about.value, tags: tags.value }); await refresh(); told(r); }, 'main'))),
-    h('div', { cls: 'stack' }, h('h2', {}, t('services')), h('p', { cls: 'soft' }, t('services2')), S.me.services.length > 0 && h('div', { cls: 'lines' }, S.me.services.map((s) => h('div', {}, h('div', { cls: 'grow' }, serviceText(s), s.dir && h('div', {}, h('code', { cls: 'soft' }, s.dir))), button(t('edit'), () => edit(s)), button(t('del'), async () => { told(await api('unservice', { id: s.id })); await refresh(); }, 'quiet bad')))), form, h('div', {}, button(t('add'), () => edit(), '', 'plus'))),
+    h('div', { cls: 'stack' }, h('h2', {}, t('services')), h('p', { cls: 'soft' }, t('services2')), S.me.services.length > 0 && h('div', { cls: 'lines' }, S.me.services.map((s) => h('div', {}, h('div', { cls: 'grow' }, serviceText(s), s.dir && h('div', {}, h('code', { cls: 'soft' }, s.dir))), named(button(t('edit'), () => edit(s)), s.name), named(button(t('del'), async () => { const r = await api('unservice', { id: s.id }); await refresh(); told(r); }, 'quiet bad'), s.name)))), form, h('div', {}, adding)),
     h('div', { cls: 'stack' }, h('h2', {}, t('answers')), picker, h('div', {}, button(t('save'), async () => { const r = await api('setup', read()); await refresh(); told(r); }))), files,
     h('div', { cls: 'stack' }, h('h2', {}, t('teach')), h('p', { cls: 'soft' }, t('teachWhat')), h('div', {}, button(t('teachNow'), async () => { const { folders } = await api('teach', { kinds: able() }); toast(folders.length ? t('taughtNow') : t('noneFound')); }))),
     S.me.hub && h('div', { cls: 'stack' }, h('h2', {}, t('invite')), h('p', { cls: 'soft' }, t('inviteWhat')), h('div', {}, button(t('makeInvite'), async () => { const { link } = await api('invite'); out.replaceChildren(linkBox(link, '')); })), out), computerView());
@@ -342,28 +372,47 @@ function computerView() {
   api('background').then((r) => { auto.checked = r.on; auto.disabled = false; }).catch(() => {});
   auto.onchange = async () => { auto.disabled = true; try { auto.checked = (await api('background', { on: auto.checked })).on; toast(t('saved')); } catch (e) { auto.checked = !auto.checked; toast(e.message); } finally { auto.disabled = false; } };
   const end = (title, what) => { stopped = true; root.replaceChildren(h('main', {}, h('div', { cls: 'start' }, h('div', { cls: 'sheet' }, h('div', { cls: 'edge' }), h('div', { cls: 'in stack' }, h('h1', {}, t(title)), h('p', { cls: 'soft' }, t(what))))))); };
-  sure.append(h('label', { cls: 'row' }, keep, t('keepData')), h('div', { cls: 'row' }, button(t('removeAll'), async () => { await api('leave', { how: 'remove', everything: !keep.checked }); end('isGone', 'isGoneWhat'); }, 'bad'), button(t('cancel'), () => { sure.hidden = true; }, 'quiet')));
-  return h('div', { cls: 'stack' }, h('h2', {}, t('computer')), choice(auto, t('autostart'), t('autostartWhat')), h('p', { cls: 'soft' }, t('offWhat')),
-    h('div', { cls: 'row' }, button(t('hide'), async () => { await api('leave', { how: 'hide' }); toast(t('hidden')); }), button(t('off'), async () => { await api('leave', { how: 'off' }); end('isOff', 'isOffWhat'); }), h('span', { cls: 'grow' }), button(t('removeAll'), () => { sure.hidden = false; }, 'quiet bad')), sure);
+  sure.append(h('label', { cls: 'row' }, keep, t('keepData')), h('div', { cls: 'row' }, button(t('removeAll'), async () => { await api('leave', { how: 'remove', everything: !keep.checked }); end('isGone', 'isGoneWhat'); }, 'bad'), cancels(button(t('cancel'), () => { sure.hidden = true; }, 'quiet'))));
+  return h('div', { cls: 'stack' }, h('h2', {}, t('computer')), choice(auto, t('autostart'), t('autostartWhat')),
+    h('div', { cls: 'row', id: 'computer' }, button(t('hide'), async () => { await api('leave', { how: 'hide' }); S.me.windowed = false; rail(); toast(t('hidden')); }), button(t('off'), async () => { await api('leave', { how: 'off' }); end('isOff', 'isOffWhat'); }), h('span', { cls: 'grow' }), button(t('removeAll'), () => { sure.hidden = false; keep.focus(); }, 'quiet bad')), h('p', { cls: 'soft small' }, t('offWhat')), sure);
 }
 
 // ---- frame ----
+// Answers that came while you looked elsewhere count as news until you open that friend.
+const seen = (() => { try { return JSON.parse(saved.get('seen') ?? '{}'); } catch { return {}; } })();
+const fresh = (x) => Math.max(0, x.done - (seen[x.did] ?? x.done));
+function lookAt() {
+  for (const f of S.friends) if (seen[f.did] === undefined || seen[f.did] > f.done || (view === 'friends' && !panel && !document.hidden && f.did === open)) seen[f.did] = f.done;
+  saved.set('seen', JSON.stringify(seen));
+}
+document.addEventListener('visibilitychange', () => { if (S?.ready && !S.invitation && !document.hidden) rail(); });
+const presence = {};
+let asked = 0;
+/** Who is online, as far as the directory knows. At most every 20 seconds. */
+async function seePresence() { if (!S.me.hub || Date.now() - asked < 20_000) return; asked = Date.now(); try { for (const c of await api('find', { q: '' })) presence[c.did] = c.online; } catch { /* not important */ } }
 function rail() {
-  const n = { requests: S.knocks.length, friends: S.inbox.length + S.asks.length };
-  const items = ['friends', 'find', 'requests', 'mine'].map((k) => h('button', { type: 'button', 'aria-current': view === k && 'page', onclick: () => { view = k; open = panel = shown = null; if (k === 'friends' && S.friends.length === 1 && innerWidth > 860) open = S.friends[0].did; refresh().catch((e) => toast(e.message)); } }, icon(k), t(k), n[k] > 0 && h('span', { cls: 'count' }, String(n[k]))));
+  lookAt();
+  const n = { requests: S.knocks.length, friends: S.inbox.length + S.asks.length + S.friends.reduce((a, x) => a + fresh(x), 0) };
+  document.title = `${n.requests + n.friends ? `(${n.requests + n.friends}) ` : ''}Penpals`;
+  for (const e of document.querySelectorAll('[data-count]')) { const f = S.friends.find((x) => x.did === e.dataset.count), c = f ? S.inbox.filter((m) => m.from === f.name).length + S.asks.filter((a) => a.did === f.did).length + fresh(f) : 0; e.textContent = String(c); e.hidden = !c; }
+  const focused = [...document.querySelectorAll('.rail button')].indexOf(document.activeElement);
+  const items = ['friends', 'find', 'requests', 'mine'].map((k) => h('button', { type: 'button', 'aria-current': view === k && 'page', onclick: () => { view = k; open = panel = shown = null; if (k === 'friends' && S.friends.length === 1 && innerWidth > 860) open = S.friends[0].did; refresh().catch((e) => toast(friendly(e))); } }, icon(k), t(k), n[k] > 0 && h('span', { cls: 'count' }, String(n[k]), h('span', { cls: 'sr' }, ` ${t('waiting')}`))));
   document.querySelector('.rail')?.replaceChildren(h('div', { cls: 'brand' }, h('img', { src: '/icon.svg', alt: '' }), 'Penpals'), h('nav', {}, items),
-    h('div', { cls: 'me' }, h('div', { cls: 'row' }, stamp(S.me.did, 's'), h('span', { cls: 'name' }, S.me.name)), h('p', { cls: `small ${S.me.serving ? 'green' : 'amber'}` }, t(S.me.serving ? 'up' : 'down')), !S.me.serving && h('p', { cls: 'small soft' }, t('downHow'))));
+    h('div', { cls: 'me' }, h('div', { cls: 'row' }, stamp(S.me.did, 's'), h('span', { cls: 'name' }, S.me.name)), h('p', { cls: `small ${S.me.serving ? 'green' : 'amber'}` }, t(S.me.serving ? 'up' : 'down')), S.me.serving ? S.me.windowed && h('p', { cls: 'small soft' }, t('upHow'), ' ', button(t('upFix'), async () => { await api('leave', { how: 'hide' }); S.me.windowed = false; rail(); toast(t('hidden')); }, 'inline')) : h('p', { cls: 'small soft' }, t('downHow'))));
+  if (focused >= 0) document.querySelectorAll('.rail button')[focused]?.focus();
 }
 function draw() {
   viewId++;
+  const nav = [...document.querySelectorAll('.rail button')].indexOf(document.activeElement);
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   if (!S.ready) return root.replaceChildren(h('main', {}, setupView()));
   if (S.invitation) return root.replaceChildren(h('main', {}, invitationView()));
   root.replaceChildren(h('div', { cls: 'app' }, h('div', { cls: 'rail' }), h('main', {}, { friends: friendsView, find: findView, requests: requestsView, mine: mineView }[view]())));
   root.style.height = '100%';
   rail();
+  if (nav >= 0) document.querySelectorAll('.rail button')[nav]?.focus();
 }
-async function refresh() { S = await api('state'); draw(); }
+async function refresh() { S = await api('state'); draw(); seePresence(); }
 refresh().catch((e) => root.replaceChildren(h('div', { cls: 'start' }, h('p', { cls: 'red' }, e.message))));
 // The page itself never redraws while you work; only the side bar follows changes.
 setInterval(async () => {

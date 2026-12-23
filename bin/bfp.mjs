@@ -262,7 +262,7 @@ async function main() {
       process.on('SIGTERM', () => quit(0));
       process.on('SIGHUP', () => quit(0));
       const tend = async () => { if (store.config.hub) try { await client.publish(store); await client.retryKnocks(store); } catch (e) { note(e.message); } };
-      ui = await startUi(store, { port: num(o.port, 9754, '--port'), fallback: true, pending: args[0], reach, leave });
+      ui = await startUi(store, { port: num(o.port, 9754, '--port'), fallback: true, pending: args[0], reach, leave, windowed: !alone });
       store.write('ui.json', { url: ui.url, pid: process.pid });
       if (background.isOn()) background.writeShortcut(ui.url);
       (async () => { // the first connection may fail while offline

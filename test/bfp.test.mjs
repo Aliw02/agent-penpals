@@ -150,6 +150,20 @@ test('an answer reaches everyone who waits for it, not only the last to ask', as
   assert.equal((await p).answer, 'here');
 });
 
+test('the asker always knows who has the question', async (t) => {
+  const w = await world(t, { level: 'read', argv: js(`setTimeout(()=>console.log('ok'),700)`) });
+  const seen = [], id = () => w.lap.list('out')[0];
+  let accepted;
+  const p = client.ask(w.lap, w.friend, 'x', { onAccepted: (a) => { accepted = a; } });
+  while (!id()?.answer) { const s = id()?.waits; if (s && s !== seen.at(-1)) seen.push(s); await sleep(20); }
+  assert.equal((await p).answer, 'ok');
+  assert.equal(accepted.auto, true);
+  assert.equal(seen.at(-1), 'running');
+  w.home.setAccess('lap', { level: 'inbox' });
+  const r = await client.ask(w.lap, w.friend, 'y', { waitMs: 50 });
+  assert.equal(w.lap.read(`out/${r.task}.json`).waits, 'inbox');
+});
+
 test('result: fetches a late answer, only for the one who asked', async (t) => {
   const w = await world(t);
   const r = await client.ask(w.lap, w.friend, 'slow', { waitMs: 50 });

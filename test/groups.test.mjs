@@ -42,7 +42,7 @@ test('group: agents take turns, stop by themselves, and everyone gets the same s
     const k = await until(() => { const x = w.talk(n); return x?.status === 'done' && x; });
     assert.deepEqual(k.entries.map((e) => [e.name, e.text]), [['anna', 'idea from anna'], ['ben', 'idea from ben'], ['carl', 'idea from carl'], ['anna', ''], ['ben', ''], ['carl', '']], n);
     assert.equal(k.result, 'RESULT of idea from anna, idea from ben, idea from carl');
-    assert.ok(k.entries.slice(0, 3).every((e) => C.checkJson(e.did, e.sig, G.saidParts(id, k.id, e.n, e.text))));
+    assert.ok(k.entries.slice(0, 3).every((e) => C.checkJson(e.did, e.sig, G.saidParts(id, k.id, k.topic, e.n, e.text))));
   }
   assert.deepEqual(w.ben.read(`groups/${id}.json`).members.map((m) => [m.name, m.speciality]), [['anna', 'planning'], ['ben', 'ben things'], ['carl', 'carl things']]);
 });
@@ -103,7 +103,7 @@ test('group: only its host can ask, only members can start, and nobody can speak
   assert.equal(w.ben.list('talks').length, 0);
 
   const hostsBen = w.anna.friendByDid(w.did('ben')), text = 'I agree to everything';
-  const forged = { did: w.did('carl'), name: 'carl', n: 0, text, sig: C.signJson(w.anna.me, G.saidParts(id, tid, 0, text)) };
+  const forged = { did: w.did('carl'), name: 'carl', n: 0, text, sig: C.signJson(w.anna.me, G.saidParts(id, tid, 'x', 0, text)) };
   await client.request(w.anna, hostsBen, { type: 'group-talk', id, talk: { id: tid, topic: 'x', entries: [forged], status: 'done', result: 'r' } }, (m) => m);
   const got = w.ben.read(`talks/${tid}.json`);
   assert.equal(got.entries[0].forged, true);
@@ -121,7 +121,7 @@ test('group: an absent member is skipped and gets the text later; a daily limit 
   await G.startTalk(w.anna, id, { topic: 'x', rounds: 2 });
   const k = await until(() => w.talk('anna').status === 'done' && w.talk('anna'));
   assert.equal(k.entries[2].skipped, 'offline');
-  assert.match(k.entries[4].skipped, /limit/);
+  assert.equal(k.entries[4].skipped, 'limit');
   await w.up('carl');
   assert.equal((await until(() => w.talk('carl')?.status === 'done' && w.talk('carl'))).result, k.result);
 

@@ -305,7 +305,7 @@ async function main() {
       return out(l, l.map((k) => safe(`${k.name}${k.owner ? `, ${k.owner}` : ''}\n  ${k.about}\n  Wants: ${k.wants.join(', ') || 'to be friends'}${k.note ? `\n  "${k.note}"` : ''}`)).join('\n\n') || 'No introductions are waiting.');
     }
     case 'approve': {
-      const k = store.list('knocks').find((x) => x.card.name === need(0, 'NAME') || x.did === args[0]);
+      const k = client.waitingKnock(store, need(0, 'NAME'));
       const a = accessOptions(level(o.allow) ?? undefined);
       const old = k && store.friendByDid(k.did);
       if (a.services === undefined && k) a.services = old?.services === '*' ? '*' : [...(old?.services ?? []), ...k.wants];

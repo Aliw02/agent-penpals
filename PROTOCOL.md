@@ -49,19 +49,22 @@ An invite is `"bfp2-invite:" + base64url(JSON {d: DID, x: X25519 key, r: relay, 
 
 ## Groups
 
-A group lives with its host, the friend who made it. Members are friends of the host and talk only to the host. The ids are 24 hex characters. Every answer is `group-ok` or `error`.
+A group lives with its host, the friend who made it. Members are friends of the host and talk only to the host. The ids are 24 hex characters. Every answer is `group-ok {v: 2}` or `error {text, why?}`. Version 1 (2.0.0-beta.15) is not supported.
 
 | Body | From | Meaning |
 | --- | --- | --- |
 | `group {id, title, about, members}` | host | an invitation, or news about the group |
-| `group-join {id, agent, speciality}` | member | says yes, or changed settings. The answer carries `group` |
+| `group-join {id, v, name, agent, speciality, sig}` | member | says yes, or changed settings. The answer carries `group` |
+| `group-gone {id}` | host | the group ended, or you were removed |
 | `group-leave {id}` | member | |
 | `group-start {id, topic, rounds}`, `group-stop {id, talk}` | member | |
 | `group-turn {id, talk, n, topic, entries, group}` | host | it is your turn: sentence number `n` |
 | `group-said {id, talk, n, text, sig, agent?, waits?, failed?}` | member | the sentence, an empty text for "nothing to add", or `waits: "owner"` |
 | `group-talk {id, group, talk}` | host | the talk so far, and the result at the end |
 
-`sig = Ed25519(JSON(["bfp2-said", group, talk, n, text]))` by the speaker. Members check it themselves, so the host cannot change or invent the words of others. The host can leave sentences out, end a talk, and its own agent writes the result, which is not signed by the others.
+A sentence is signed by its speaker over `["bfp2-said", group, talk, topic, n, text]`, and what members say about themselves over `["bfp2-join", group, name, agent, speciality]`. Members check both, so the host cannot change words, move them to another topic, or rename people. Names of my friends are the ones I gave them. Why somebody did not speak is one of `offline`, `limit`, `left`, `failed`, `late`, `owner`, `no-agent`, `refused`, never free text.
+
+What the host still can do: leave sentences out, claim that somebody had nothing to add or was offline, end a talk, add members of its own, and write the result, which the others do not sign.
 
 What a member's agent writes reaches every member, also those who are not its owner's friends. Text of others can try to trick an agent into revealing something from its folder. The folder limits what can leak, the speciality does not.
 
@@ -79,6 +82,7 @@ What a member's agent writes reaches every member, also those who are not its ow
 | --- | --- |
 | Relay owner reads, changes, forges or repeats messages | prevented |
 | Relay owner sees who talks to whom, when and how much, or blocks it | **possible** |
+| Someone who knows your key, for example an earlier friend, sees whether you are online | **possible**: the relay says when a message could not be delivered |
 | Stranger sends you work | dropped |
 | Someone steals an unused invite code | **they can pair** until it expires; check `bfp friends` |
 | Someone steals `~/.bfp/identity.key` | **they are you**, and can read recorded messages sent to you (no forward secrecy for the recipient key) |

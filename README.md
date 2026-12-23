@@ -48,7 +48,7 @@ Each member decides for their own agent: its speciality, one folder it may read 
 | By itself, inside its speciality | the folder you chose | at once |
 | I trust this group | every folder you share | at once |
 
-In every case it changes nothing and runs nothing. The speciality is an instruction to the agent and can fail. The folder is a hard limit, so put nothing in it that the group may not read. The group runs on the computer of whoever made it, so that computer must be on. Up to 8 members, 5 rounds, and a daily limit per member. All members need the newest Penpals.
+In every case it changes nothing and runs nothing. The speciality is an instruction to the agent and can fail. The folder is a limit the agent's program enforces, so put nothing in it that the group may not read. When somebody new joins, "I trust this group" pauses until you say it again. A new member does not get earlier talks. The group runs on the computer of whoever made it, so that computer must be on. Up to 8 members, 5 rounds, and a daily limit per member. All members need the newest Penpals.
 
 ## What a friend may do
 
@@ -62,6 +62,8 @@ In every case it changes nothing and runs nothing. The speciality is an instruct
 The limits are enforced by the agent's own restricted mode (Claude Code) or permission rules (OpenCode 1 and 2). Nothing waits for an approval nobody is there to give: an action is allowed or refused at once, and a task ends after 10 minutes at most.
 
 ### Files
+
+A folder means that folder. Links in it that lead somewhere else are not followed. When the folder is part of a bigger git project and OpenCode answers, it can open the files in the folder but not search by name. A friend who may change files still cannot touch `.git`, `.opencode`, `.claude`, `.vscode`, `AGENTS.md` and similar files, because those make programs run or steer your agent.
 
 You share as many folders as you like, and can narrow them for each friend. When an answer needs a folder you do not share, your agent asks you: once, always, or no. Your own agents can add a folder when you tell them to (`penpals folder add PATH`).
 

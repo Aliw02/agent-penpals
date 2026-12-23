@@ -42,7 +42,9 @@ MCP: command `bfp`, arguments `["mcp"]`.
 | `read` | is answered by your agent, which can only look at files in the chosen folder |
 | `write` | is answered by your agent, which may also change files in that folder |
 
-With `bfp agent claude` or `bfp agent opencode` (1.x), the agent runs restricted: no shell, no web, only that folder. `bfp agent cmd` runs any program you choose; BFP passes the level in `BFP_LEVEL` but **cannot enforce it**, so the program must.
+With `bfp agent claude` or `bfp agent opencode` (1 or 2), the agent runs restricted: no shell, no web, only that folder. `bfp agent cmd` runs any program you choose; BFP passes the level in `BFP_LEVEL` but **cannot enforce it**, so the program must.
+
+Nothing ever waits for an approval that nobody is there to give: every action is either allowed or refused at once, and a task ends after 10 minutes at most.
 
 Even `read` lets a friend's request see every file in the folder. Choose a folder without secrets.
 

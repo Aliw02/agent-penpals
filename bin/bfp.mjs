@@ -39,7 +39,7 @@ What friends may do here
       write  your agent may also change files
   bfp unfriend FRIEND
   bfp agent claude --dir FOLDER            answer with Claude Code, locked to FOLDER
-  bfp agent opencode --dir FOLDER [--model PROVIDER/MODEL]   answer with OpenCode 1.x, locked to FOLDER
+  bfp agent opencode --dir FOLDER [--model PROVIDER/MODEL]   answer with OpenCode, locked to FOLDER
   bfp agent cmd --dir FOLDER -- PROG ARGS  any other agent: request on stdin, answer on stdout,
                                            it must obey BFP_LEVEL (read or write) itself
   bfp agent list | off [claude|opencode|cmd]    with several agents, the first answers unless a friend chooses

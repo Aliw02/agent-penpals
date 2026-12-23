@@ -113,6 +113,8 @@ test('introduction: waits for the person, then opens only the approved service',
   assert.equal((await client.ask(w.ali.store, sara, 'x', { service: 'stocks' })).answer, `read|${dir}|STOCKS`);
   await assert.rejects(client.ask(w.ali.store, sara, 'x', { service: 'private' }), refused(/may not use that service. Yours: stocks/));
   await assert.rejects(client.ask(w.ali.store, sara, 'x'), refused(/choose one of your services: stocks/));
+  setProfile(w.sara.store, { name: 'sara-new' }); await client.publish(w.sara.store); await client.find(w.ali.store);
+  assert.equal(w.ali.store.friend('sara-new').name, 'sara'); // renamed in the directory, still the same friend
   await client.ask(w.ali.store, sara, 'x', { service: 'stocks' });
   await assert.rejects(client.ask(w.ali.store, sara, 'x', { service: 'stocks' }), refused(/2 requests for 24 hours/));
 });

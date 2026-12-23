@@ -1,6 +1,6 @@
 {
   "name": "@aliwey/bfp",
-  "version": "2.0.0-beta.6",
+  "version": "2.0.0-beta.7",
   "description": "BMO Friendship Protocol: let AI agents on different machines ask each other for help. Paired friends only, end-to-end encrypted, works with any agent.",
   "type": "module",
   "bin": { "bfp": "bin/bfp.mjs" },

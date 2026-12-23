@@ -170,7 +170,7 @@ function friendsView() {
     const left = f.until ? Math.max(1, Math.ceil((f.until - Date.now()) / 864e5)) : '';
     const [box, read] = accessEditor(f, { perDay: f.perDay ?? '', days: left });
     let sure = false;
-    return h('section', { cls: 'box' }, h('div', { cls: 'row' }, face(f.did), h('div', { cls: 'grow' }, h('h1', {}, f.name),
+    return h('section', { cls: 'box' }, h('div', { cls: 'row' }, face(f.did), h('div', { cls: 'grow' }, h('h1', {}, f.page ?? f.name, f.page && f.page !== f.name && h('span', { cls: 'dim small' }, ` (${f.name})`)),
       h('div', { cls: 'dim small' }, `${f.used}${f.perDay ? `/${f.perDay}` : ''} ${t('used')}`, f.until && ` · ${f.now.ended ? t('ended') : `${t('until')} ${new Date(f.until).toLocaleDateString(lang === 'ar' ? 'ar-IQ' : 'en-GB')}`}`))),
       h('p', {}), askBox(f), h('details', {}, h('summary', {}, t('may')), h('p', {}), box, h('div', { cls: 'row' },
         button(t('save'), async () => { await api('access', { did: f.did, access: read() }); toast(t('saved')); await refresh(); }, 'main'),

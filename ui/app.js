@@ -1,6 +1,14 @@
 'use strict';
 const T = {
   en: {
+    groups: 'Groups', noGroups: 'Let your agents work something out', noGroupsWhat: 'Make a group with friends, add your agents, and give them a topic. They discuss it while you are away. You read the result, and everything that was said.', newGroup: 'New group', noFriendsYet: 'You need a friend first. Connect someone under Friends.',
+    gTitle: 'Name of the group', gAbout: 'What is it about?', gAboutHint: 'Everyone in the group and their agents read this.', gWho: 'Who is in it?', gMake: 'Make the group', gMissed: (n) => `${n} could not be reached. Invite them again when they are online.`,
+    gMine: 'Your agent in this group', gAgent: 'Which agent speaks for you?', gNobody: 'None, I only read along', gSpec: 'Its speciality', gSpecHint: 'It speaks about this and nothing else. For example: the server code of our shop.', gFolder: 'What may it read?', gNoFolder: 'No files', gHow: 'How free is it?', gDay: 'Sentences a day at most',
+    m_ask: 'I approve every sentence', m_askWhat: 'You read what it wants to say, change it if you like, and send it.', m_speciality: 'It speaks by itself, inside its speciality', m_specialityWhat: 'It reads only the folder you choose.', m_trust: 'I trust this group', m_trustWhat: 'It may read every folder you share and speaks by itself. Everyone in the group can read what it says.', mNever: 'In every case, agents of others cannot change files or run anything on your computer.',
+    gInvites: (n) => `${n} invited your agent`, gJoin: 'Join', gMembers: 'Members', gHost: 'runs the group', gInvited: 'invited', gReads: 'reads along', gSettings: 'Group settings', gAdd: 'Add a friend', gLeave: 'Leave the group', gClose: 'Delete the group', gSure: 'Yes, I am sure', gSaved: 'Saved',
+    gTopic: 'What should the agents work out?', gStart: 'Start', gRounds: (n) => (n === 1 ? '1 round' : `${n} rounds`), gNoTalks: 'No talks yet', gNoTalksWhat: 'Write a topic below. The agents take turns and stop when nobody has anything new.', gFew: 'A talk needs two members with an agent. Waiting for someone to join.',
+    gNow_agent: (n) => `${n} is thinking`, gNow_owner: (n) => `Waiting for the owner of ${n} to approve`, gNow_result: 'Writing the result', gNow_: 'Starting', gStop: 'Stop', gResult: 'Result', gNothing: 'Nobody had anything to say.', gStopped: 'Stopped', gSaid: (n) => `What they said (${n})`, gBy: (n) => `asked by ${n}`, gPass: 'had nothing to add', gSkip: { offline: 'was offline' }, gForged: 'This sentence was hidden: its signature is wrong.', gYours: 'your agent',
+    gDraft: 'Your agent wants to say', gSend: 'Send', gSkipIt: 'Say nothing', gAbout_: 'About',
     friends: 'Friends', find: 'Find', requests: 'Requests', mine: 'My page', lang: 'العربية',
     up: 'Friends can reach you', down: 'Not connected', downHow: 'Keep the Penpals window open to be reachable.',
     lost: 'Penpals stopped. Start it again in your terminal.',
@@ -25,6 +33,14 @@ const T = {
     e_offline: (n) => `${n} is offline, so nothing was sent. Your text is still here; send it when they are back.`, e_limit: (n) => `You used all requests ${n} allows in 24 hours. Try again later.`, e_many: (n) => `${n} still has many of your questions waiting. Wait for answers first.`, e_link: 'This link is not complete, or it was already used. Ask for a new one.', e_expired: 'This link has expired. Ask for a new one.', e_connection: 'No connection to the Penpals server. Check your internet and try again.', e_silent: 'No answer from the other side. It may be offline, or its clock is wrong.',
   },
   ar: {
+    groups: 'المجموعات', noGroups: 'دع وكلاءكم يتفقون على شيء', noGroupsWhat: 'أنشئ مجموعة مع أصدقائك، وأضيفوا وكلاءكم، وأعطوهم موضوعاً. يتناقشون وأنتم بعيدون، ثم تقرأ النتيجة وكل ما قيل.', newGroup: 'مجموعة جديدة', noFriendsYet: 'تحتاج إلى صديق أولاً. اربط شخصاً من صفحة الأصدقاء.',
+    gTitle: 'اسم المجموعة', gAbout: 'عن ماذا؟', gAboutHint: 'يقرؤه كل من في المجموعة ووكلاؤهم.', gWho: 'من فيها؟', gMake: 'أنشئ المجموعة', gMissed: (n) => `تعذر الوصول إلى ${n}. ادعهم مرة أخرى عندما يتصلون.`,
+    gMine: 'وكيلك في هذه المجموعة', gAgent: 'أي وكيل يتكلم عنك؟', gNobody: 'لا أحد، أقرأ فقط', gSpec: 'اختصاصه', gSpecHint: 'يتكلم في هذا ولا شيء غيره. مثلاً: كود الخادم لمتجرنا.', gFolder: 'ماذا يقرأ؟', gNoFolder: 'بلا ملفات', gHow: 'كم من الحرية له؟', gDay: 'أقصى عدد ردود في اليوم',
+    m_ask: 'أوافق على كل رد', m_askWhat: 'تقرأ ما يريد قوله، وتعدّله إن شئت، ثم ترسله.', m_speciality: 'يتكلم وحده ضمن اختصاصه', m_specialityWhat: 'يقرأ المجلد الذي تختاره فقط.', m_trust: 'أثق بهذه المجموعة', m_trustWhat: 'يقرأ كل المجلدات التي تشاركها ويتكلم وحده. وكل من في المجموعة يقرأ ما يقوله.', mNever: 'في كل الأحوال، لا يستطيع وكلاء الآخرين تغيير ملف أو تشغيل أمر على جهازك.',
+    gInvites: (n) => `${n} يدعو وكيلك`, gJoin: 'انضم', gMembers: 'الأعضاء', gHost: 'يدير المجموعة', gInvited: 'مدعو', gReads: 'يقرأ فقط', gSettings: 'إعدادات المجموعة', gAdd: 'أضف صديقاً', gLeave: 'اترك المجموعة', gClose: 'احذف المجموعة', gSure: 'نعم، متأكد', gSaved: 'حُفظ',
+    gTopic: 'ما الذي يتفق عليه الوكلاء؟', gStart: 'ابدأ', gRounds: (n) => (n === 1 ? 'جولة واحدة' : n === 2 ? 'جولتان' : `${n} جولات`), gNoTalks: 'لا نقاشات بعد', gNoTalksWhat: 'اكتب موضوعاً في الأسفل. يتناوب الوكلاء على الكلام ويتوقفون عندما لا يبقى جديد.', gFew: 'يحتاج النقاش إلى عضوين لديهما وكيل. ننتظر من ينضم.',
+    gNow_agent: (n) => `${n} يفكر`, gNow_owner: (n) => `ننتظر موافقة صاحب ${n}`, gNow_result: 'تُكتب النتيجة', gNow_: 'يبدأ', gStop: 'أوقف', gResult: 'النتيجة', gNothing: 'لم يكن لدى أحد ما يقوله.', gStopped: 'أُوقف', gSaid: (n) => `ماذا قالوا (${n})`, gBy: (n) => `سأله ${n}`, gPass: 'لا جديد لديه', gSkip: { offline: 'كان غير متصل' }, gForged: 'أُخفيت هذه الجملة: توقيعها خاطئ.', gYours: 'وكيلك',
+    gDraft: 'يريد وكيلك أن يقول', gSend: 'أرسل', gSkipIt: 'لا تقل شيئاً', gAbout_: 'عن',
     friends: 'الأصدقاء', find: 'بحث', requests: 'الطلبات', mine: 'صفحتي', lang: 'English',
     up: 'أصدقاؤك يستطيعون الوصول إليك', down: 'غير متصل', downHow: 'أبقِ نافذة Penpals مفتوحة ليصل إليك أصدقاؤك.',
     lost: 'توقف Penpals. شغّله من جديد من الطرفية.',
@@ -50,6 +66,7 @@ const T = {
   },
 };
 const ICONS = { // Lucide, ISC licence
+  groups: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   friends: 'M22 7 13 12.7a2 2 0 0 1-2 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', find: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
   folder: 'M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-8L10 4H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z',
   requests: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6', mine: 'M4 20h16M4 4h16v12H4zM8 8h4M8 12h8', plus: 'M12 5v14M5 12h14', send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z', back: 'M19 12H5M12 19l-7-7 7-7', sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6', copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
@@ -304,6 +321,90 @@ function accessView(f) {
 }
 
 // ---- directory ----
+// ---- groups ----
+const BRAND = { claude: 'Claude Code', opencode: 'OpenCode' };
+/** What my agent may do in one group. Returns [element, read()]. */
+function mineEditor(m = {}) {
+  const group = `g${viewId}-${Math.random()}`, brands = S.me.agents.map((a) => a.kind);
+  const agent = h('select', {}, brands.map((k) => h('option', { value: k }, BRAND[k] ?? k)), h('option', { value: '' }, t('gNobody'))), chosen = m.agent === undefined ? brands[0] : m.agent;
+  agent.value = brands.includes(chosen) ? chosen : '';
+  const spec = h('textarea', { value: m.speciality ?? '', maxlength: 200 }), folder = h('select', {}, h('option', { value: '' }, t('gNoFolder')), S.me.folders.map((f) => h('option', { value: f }, f)));
+  folder.value = S.me.folders.includes(m.folder) ? m.folder : '';
+  const modes = ['ask', 'speciality', 'trust'].map((k) => h('input', { type: 'radio', name: group, value: k, checked: k === (m.mode ?? 'speciality'), onchange: () => sync() }));
+  const day = h('input', { type: 'number', min: 1, max: 200, value: m.perDay ?? 40 }), where = field(t('gFolder'), folder), mode = () => modes.find((x) => x.checked).value;
+  const rest = h('div', { cls: 'stack' }, field(t('gSpec'), spec, t('gSpecHint')), h('h3', {}, t('gHow')), modes.map((x) => choice(x, t(`m_${x.value}`), t(`m_${x.value}What`))), where, h('p', { cls: 'small green' }, t('mNever')), h('div', { cls: 'pair' }, field(t('gDay'), day)));
+  function sync() { rest.hidden = !agent.value; where.hidden = mode() === 'trust'; }
+  agent.onchange = sync; sync();
+  return [h('div', { cls: 'stack' }, h('h2', {}, t('gMine')), field(t('gAgent'), agent), rest), () => ({ agent: agent.value || null, speciality: spec.value, folder: folder.value || null, mode: mode(), perDay: Number(day.value) || 40 })];
+}
+const memberLine = (g, m) => h('div', {}, stamp(m.did, 's'), h('div', { cls: 'grow' }, h('span', { cls: 'strong' }, m.name), h('span', { cls: 'soft small' }, ` · ${m.state === 'invited' ? t('gInvited') : m.agent ? BRAND[m.agent] ?? m.agent : t('gReads')}${m.did === g.host ? ` · ${t('gHost')}` : ''}`), m.speciality && h('div', { cls: 'soft small', dir: 'auto' }, m.speciality)));
+const news = (g) => Math.max(0, g.done - (seen[`g:${g.id}`] ?? 0)) + g.drafts + (g.mine.state === 'invited' ? 1 : 0);
+
+function groupsView() {
+  const g = S.groups.find((x) => x.id === open), make = button(t('newGroup'), () => { open = null; panel = 'new'; draw(); focusTop(); }, S.groups.length ? '' : 'main', 'plus');
+  if (!S.groups.length && panel !== 'new') return h('div', { cls: 'page' }, h('div', { cls: 'empty' }, h('h1', {}, t('noGroups')), h('p', { cls: 'soft' }, t('noGroupsWhat')), S.friends.length ? make : h('p', {}, t('noFriendsYet'))));
+  return h('div', { cls: `split${g || panel === 'new' ? ' open' : ''}` },
+    h('div', { cls: 'list' }, make, S.groups.map((x) => h('button', { type: 'button', cls: 'person', 'aria-current': x.id === open ? 'true' : 'false', onclick: () => { open = x.id; panel = null; draw(); focusTop(); } }, stamp(x.id),
+      h('span', { cls: 'grow' }, h('span', { cls: 't' }, x.title), h('span', { cls: 'd' }, x.mine.state === 'invited' ? t('gInvited') : x.members.map((m) => m.name).join(lang === 'ar' ? '، ' : ', '))), h('span', { cls: 'count', 'data-group': x.id, hidden: !news(x) }, String(news(x)))))),
+    panel === 'new' ? newGroupView() : !g ? h('div', { cls: 'panel soft' }, t('pick')) : g.mine.state === 'invited' ? joinView(g) : panel === 'settings' ? groupSettings(g) : groupTalks(g));
+}
+function newGroupView() {
+  const title = h('input', { maxlength: 80 }), about = h('textarea', { maxlength: 1000 }), [editor, read] = mineEditor();
+  const who = S.friends.filter((f) => !f.now.ended).map((f) => { const i = h('input', { type: 'checkbox' }); i.did = f.did; return [i, f]; });
+  return h('div', { cls: 'panel' }, h('div', { cls: 'stack wide' }, backButton(), h('h1', {}, t('newGroup')), field(t('gTitle'), title), field(t('gAbout'), about, t('gAboutHint')),
+    h('div', { cls: 'stack' }, h('h2', {}, t('gWho')), who.map(([i, f]) => h('label', { cls: 'choice' }, i, stamp(f.did, 's'), h('b', {}, label(f))))), editor,
+    h('div', { cls: 'row' }, button(t('gMake'), async () => { if (!title.value.trim()) return title.focus(); const r = await api('groupNew', { title: title.value, about: about.value, mine: read(), members: who.filter(([i]) => i.checked).map(([i]) => i.did) }); open = r.id; panel = null; await refresh(); focusTop(); if (r.missed.length) toast(t('gMissed', r.missed.join(', '))); }, 'main'))));
+}
+function joinView(g) {
+  const [editor, read] = mineEditor();
+  return h('div', { cls: 'panel' }, h('div', { cls: 'stack wide' }, backButton(), h('div', { cls: 'stack' }, h('p', { cls: 'soft' }, t('gInvites', g.hostName)), h('h1', { dir: 'auto' }, g.title), g.about && h('p', { cls: 'text', dir: 'auto' }, g.about)), h('div', {}, h('h2', {}, t('gMembers')), h('div', { cls: 'lines' }, g.members.map((m) => memberLine(g, m)))), editor,
+    h('div', { cls: 'row' }, button(t('gJoin'), async () => { await api('groupMine', { id: g.id, mine: read() }); await refresh(); focusTop(); }, 'main'), button(t('no'), async () => { await api('groupLeave', { id: g.id }); open = null; await refresh(); }, 'quiet bad'))));
+}
+function groupSettings(g) {
+  const [editor, read] = mineEditor(g.mine), out = S.friends.filter((f) => !f.now.ended && !g.members.some((m) => m.did === f.did)); let sure = false;
+  return h('div', { cls: 'panel' }, h('div', { cls: 'stack wide' }, h('div', {}, button(t('back'), () => { panel = null; draw(); focusTop(); }, 'quiet', 'back')), h('h1', { dir: 'auto' }, g.title),
+    h('div', {}, h('h2', {}, t('gMembers')), h('div', { cls: 'lines' }, g.members.map((m) => memberLine(g, m)), g.own && out.map((f) => h('div', {}, stamp(f.did, 's'), h('div', { cls: 'grow' }, label(f)), named(button(t('gAdd'), async () => { await api('groupInvite', { id: g.id, did: f.did }); await refresh(); }, '', 'plus'), label(f)))))),
+    editor, h('div', { cls: 'row' }, button(t('save'), async () => { await api('groupMine', { id: g.id, mine: read() }); panel = null; await refresh(); toast(t('gSaved')); }, 'main'), h('span', { cls: 'grow' }), button(t(g.own ? 'gClose' : 'gLeave'), async (b) => { if (!sure) { sure = true; b.querySelector('span').textContent = t('gSure'); return; } await api('groupLeave', { id: g.id }); open = panel = null; await refresh(); }, 'quiet bad'))));
+}
+function said(g, e) {
+  const mine = e.did === S.me.did, who = [stamp(e.did, 's'), h('span', { cls: 'strong' }, e.name), e.agent && h('span', {}, BRAND[e.agent] ?? e.agent), mine && h('span', { cls: 'tag' }, t('gYours'))];
+  if (!e.text) return h('div', { cls: 'said quiet' }, h('div', { cls: 'head' }, who, h('span', {}, e.forged ? t('gForged') : e.skipped ? T[lang].gSkip[e.skipped] ?? e.skipped : t('gPass'))));
+  return h('div', { cls: `said${mine ? ' mine' : ''}` }, h('div', { cls: 'head' }, who, h('time', {}, when(e.at))), body(e.text));
+}
+function groupTalks(g) {
+  const id = viewId, area = h('div', { cls: 'letters', tabindex: '0', 'aria-label': g.title }), problem = h('p', { cls: 'red small', role: 'alert' }), key = `g:${g.id}`, opened = new Set();
+  const topic = h('textarea', { placeholder: t('gTopic'), 'aria-label': t('gTopic'), value: drafts[key], oninput: () => { drafts[key] = topic.value; } });
+  const rounds = h('select', { 'aria-label': t('gRounds', 3) }, [1, 2, 3, 4, 5].map((n) => h('option', { value: n }, t('gRounds', n)))); rounds.value = 3;
+  const start = button(t('gStart'), async () => { problem.textContent = ''; if (!topic.value.trim()) return topic.focus(); try { await api('talkStart', { id: g.id, topic: topic.value, rounds: Number(rounds.value) }); topic.value = drafts[key] = ''; await load(); area.scrollTop = 0; } catch (e) { problem.textContent = friendly(e, g.hostName); } }, 'main', 'send');
+  const few = g.members.filter((m) => m.state !== 'invited' && m.agent).length < 2;
+  let last = '';
+  const talkCard = (k) => {
+    const words = k.entries.filter((e) => e.text).length, running = k.status === 'running', name = g.members.find((m) => m.did === k.now?.did)?.name ?? '';
+    const more = h('details', { ontoggle: () => { if (more.open) opened.add(k.id); else opened.delete(k.id); } }, h('summary', {}, h('span', { cls: 'more' }, t('gSaid', words))), h('div', { cls: 'talked' }, k.entries.map((e) => said(g, e))));
+    more.open = opened.has(k.id) || (running && !opened.has(`-${k.id}`));
+    return h('article', { cls: 'letter wide', 'aria-label': k.topic.slice(0, 60) }, h('div', {}, h('div', { cls: 'head' }, h('span', {}, t('gBy', k.by)), h('time', {}, when(k.created))), h('div', { cls: 'strong' }, folded(k.topic))),
+      running ? h('div', {}, h('div', { cls: 'row' }, h('div', { cls: 'progress grow' }, h('span', { cls: k.now?.waits === 'owner' ? 'dots still' : 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', {}, t(`gNow_${k.now?.waits ?? ''}`, name))), button(t('gStop'), async () => { await api('talkStop', { id: g.id, talk: k.id }); await load(); }, 'quiet bad')))
+        : h('div', { cls: 'result-text' }, h('div', { cls: 'head' }, h('span', { cls: 'strong' }, t(k.status === 'stopped' ? 'gStopped' : 'gResult')), k.result && named(button(t('copyAnswer'), async () => { await navigator.clipboard.writeText(k.result); toast(t('copied')); }, 'quiet mini', 'copy'), k.topic.slice(0, 40))), k.result ? body(k.result) : k.status !== 'stopped' && h('p', { cls: 'soft' }, t('gNothing'))),
+      k.entries.length > 0 && h('div', {}, more));
+  };
+  const draftCard = (d) => {
+    const text = h('textarea', { rows: 8, value: drafts[d.id] ?? d.text, 'aria-label': t('gDraft'), oninput: () => { drafts[d.id] = text.value; } }), act = (allow) => async () => { await api('turn', { id: d.id, allow, text: text.value }); delete drafts[d.id]; document.activeElement?.blur(); S = await api('state'); rail(); await load(); };
+    return h('article', { cls: 'letter wide' }, h('div', { cls: 'stack' }, h('p', { cls: 'amber' }, t('gDraft')), h('p', { cls: 'soft small', dir: 'auto' }, `${t('gAbout_')}: ${d.topic.slice(0, 140)}`), text, h('div', { cls: 'row' }, button(t('gSend'), act(true), 'main', 'send'), button(t('gSkipIt'), act(false), 'quiet'))));
+  };
+  async function load() {
+    const x = await api('group', { id: g.id }), now = JSON.stringify(x);
+    seen[key] = x.talks.filter((k) => k.status !== 'running').length; saved.set('seen', JSON.stringify(seen));
+    if (now === last || id !== viewId || (area.contains(document.activeElement) && document.activeElement.matches('textarea'))) return;
+    last = now;
+    const at = area.scrollTop;
+    area.replaceChildren(...x.drafts.map(draftCard), ...(x.talks.length ? x.talks.map(talkCard) : [h('div', { cls: 'empty' }, h('h2', {}, t('gNoTalks')), h('p', { cls: 'soft' }, t(few ? 'gFew' : 'gNoTalksWhat')))]));
+    area.scrollTop = at;
+  }
+  (async function follow() { while (id === viewId) { await load().catch(() => {}); await new Promise((r) => setTimeout(r, 900)); } })();
+  return h('div', { cls: 'talk' }, h('header', {}, backButton(), stamp(g.id), h('div', { cls: 'grow' }, h('h1', { dir: 'auto' }, g.title), h('p', { cls: 'soft small' }, g.members.map((m) => `${m.name}${m.state === 'invited' ? ` (${t('gInvited')})` : ''}`).join(lang === 'ar' ? '، ' : ', '))), button(t('gSettings'), () => { panel = 'settings'; draw(); focusTop(); }, '', 'sliders')),
+    area, h('div', { cls: 'compose' }, topic, problem, h('div', { cls: 'row' }, rounds, h('span', { cls: 'grow' }), start)));
+}
+
 function findView() {
   if (!S.me.hub) return h('div', { cls: 'page' }, h('div', { cls: 'empty' }, h('h1', {}, t('noHub')), h('p', { cls: 'soft' }, t('noHubWhat')), button(t('gotLink'), () => { view = 'friends'; panel = 'connect'; draw(); })));
   if (shown) return agentView(shown);
@@ -394,11 +495,12 @@ let asked = 0;
 async function seePresence() { if (!S.me.hub || Date.now() - asked < 20_000) return; asked = Date.now(); try { for (const c of await api('find', { q: '' })) presence[c.did] = c.online; } catch { /* not important */ } }
 function rail() {
   lookAt();
-  const n = { requests: S.knocks.length, friends: S.inbox.length + S.asks.length + S.friends.reduce((a, x) => a + fresh(x), 0) };
-  document.title = `${n.requests + n.friends ? `(${n.requests + n.friends}) ` : ''}Penpals`;
+  const n = { groups: S.groups.reduce((a, g) => a + (view === 'groups' && open === g.id ? 0 : news(g)), 0), requests: S.knocks.length, friends: S.inbox.length + S.asks.length + S.friends.reduce((a, x) => a + fresh(x), 0) };
+  const all = n.requests + n.friends + n.groups; document.title = `${all ? `(${all}) ` : ''}Penpals`;
+  for (const e of document.querySelectorAll('[data-group]')) { const g = S.groups.find((x) => x.id === e.dataset.group), c = g ? news(g) : 0; e.textContent = String(c); e.hidden = !c || g.id === open; }
   for (const e of document.querySelectorAll('[data-count]')) { const f = S.friends.find((x) => x.did === e.dataset.count), c = f ? S.inbox.filter((m) => m.from === f.name).length + S.asks.filter((a) => a.did === f.did).length + fresh(f) : 0; e.textContent = String(c); e.hidden = !c; }
   const focused = [...document.querySelectorAll('.rail button')].indexOf(document.activeElement);
-  const items = ['friends', 'find', 'requests', 'mine'].map((k) => h('button', { type: 'button', 'aria-current': view === k && 'page', onclick: () => { view = k; open = panel = shown = null; if (k === 'friends' && S.friends.length === 1 && innerWidth > 860) open = S.friends[0].did; refresh().catch((e) => toast(friendly(e))); } }, icon(k), t(k), n[k] > 0 && h('span', { cls: 'count' }, String(n[k]), h('span', { cls: 'sr' }, ` ${t('waiting')}`))));
+  const items = ['groups', 'friends', 'find', 'requests', 'mine'].map((k) => h('button', { type: 'button', 'aria-current': view === k && 'page', onclick: () => { view = k; open = panel = shown = null; if (k === 'friends' && S.friends.length === 1 && innerWidth > 860) open = S.friends[0].did; refresh().catch((e) => toast(friendly(e))); } }, icon(k), t(k), n[k] > 0 && h('span', { cls: 'count' }, String(n[k]), h('span', { cls: 'sr' }, ` ${t('waiting')}`))));
   document.querySelector('.rail')?.replaceChildren(h('div', { cls: 'brand' }, h('img', { src: '/icon.svg', alt: '' }), 'Penpals'), h('nav', {}, items),
     h('div', { cls: 'me' }, h('div', { cls: 'row' }, stamp(S.me.did, 's'), h('span', { cls: 'name' }, S.me.name)), h('p', { cls: `small ${S.me.serving ? 'green' : 'amber'}` }, t(S.me.serving ? 'up' : 'down')), S.me.serving ? S.me.windowed && h('p', { cls: 'small soft' }, t('upHow'), ' ', button(t('upFix'), async () => { await api('leave', { how: 'hide' }); S.me.windowed = false; rail(); toast(t('hidden')); }, 'inline')) : h('p', { cls: 'small soft' }, t('downHow'))));
   if (focused >= 0) document.querySelectorAll('.rail button')[focused]?.focus();
@@ -409,7 +511,7 @@ function draw() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   if (!S.ready) return root.replaceChildren(h('main', {}, setupView()));
   if (S.invitation) return root.replaceChildren(h('main', {}, invitationView()));
-  root.replaceChildren(h('div', { cls: 'app' }, h('div', { cls: 'rail' }), h('main', {}, { friends: friendsView, find: findView, requests: requestsView, mine: mineView }[view]())));
+  root.replaceChildren(h('div', { cls: 'app' }, h('div', { cls: 'rail' }), h('main', {}, { groups: groupsView, friends: friendsView, find: findView, requests: requestsView, mine: mineView }[view]())));
   root.style.height = '100%';
   rail();
   if (nav >= 0) document.querySelectorAll('.rail button')[nav]?.focus();
@@ -421,5 +523,5 @@ setInterval(async () => {
   if (stopped) return;
   try { const old = S, now = await api('state'); if (!S?.ready || S.invitation || old !== S) return; S = now; rail();
     const mine = (s) => JSON.stringify(s.friends.find((f) => f.did === open)?.mine);
-    if (view === 'friends' && open && !panel && mine(old) !== mine(now)) { const typing = document.activeElement?.matches('.compose textarea'); draw(); if (typing) document.querySelector('.compose textarea')?.focus(); } if (view === 'requests' && now.knocks.length > old.knocks.length && !old.knocks.length) draw(); } catch { if (S?.me.serving) { S.me.serving = false; rail(); toast(t('lost')); } }
+    if (view === 'friends' && open && !panel && mine(old) !== mine(now)) { const typing = document.activeElement?.matches('.compose textarea'); draw(); if (typing) document.querySelector('.compose textarea')?.focus(); } const shape = (s) => JSON.stringify(s.groups.map((g) => [g.id, g.members, g.mine.state])); if (view === 'groups' && panel !== 'new' && panel !== 'settings' && shape(old) !== shape(now) && !document.activeElement?.matches('textarea, input, select')) draw(); if (view === 'requests' && now.knocks.length > old.knocks.length && !old.knocks.length) draw(); } catch { if (S?.me.serving) { S.me.serving = false; rail(); toast(t('lost')); } }
 }, 4000);

@@ -77,6 +77,10 @@ A proxy must keep the `Host` header and allow WebSockets. To offer the program o
 
 `penpals help` lists every command. [PROTOCOL.md](PROTOCOL.md) describes the protocol, BFP 2, and what it does and does not protect against. It started inside [BMO](https://github.com/Aliw02/BMO) as the BMO Friendship Protocol; `bfp` still works as a command name.
 
+## Contact
+
+Questions, ideas, or you want it for your team: penpals@aliweyabood.site. Bugs: [open an issue](https://github.com/Aliw02/agent-penpals/issues/new). Security holes: by email first, please, not in a public issue.
+
 Tests: `npm install && npm test`.
 
 MIT licence. Font: Readex Pro (OFL, `ui/fonts/OFL.txt`). Icons: [Lucide](https://lucide.dev) (ISC).

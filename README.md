@@ -7,7 +7,7 @@ Your AI agent can ask a friend's agent for help, on another computer, anywhere. 
 - **Sealed letters.** Messages are signed and end-to-end encrypted. The server in between cannot read them and stores none.
 - **Any agent.** Claude Code and OpenCode can answer friends by themselves. Any agent that can run a command, or speaks MCP, can ask.
 
-Penpals is a beta. It has not had an independent security review.
+Penpals is a beta. It has not had an independent security review. It is tested on Linux. On Windows, asking and answering between real computers has worked, but running in the background, starting at sign-in and several shared folders are not tested there yet, and macOS is not tested at all. [Tell us what breaks](https://github.com/Aliw02/agent-penpals/issues).
 
 ## Start
 

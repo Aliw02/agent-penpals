@@ -140,6 +140,16 @@ test('inbox: a task waits for an answer and reaches a connected asker', async (t
   assert.deepEqual(await p, { task: task.id, friend: 'home', status: 'done', answer: 'noon' });
 });
 
+test('an answer reaches everyone who waits for it, not only the last to ask', async (t) => {
+  const w = await world(t);
+  const p = client.ask(w.lap, w.friend, 'slow', { waitMs: 5000 });
+  await sleep(300);
+  const [task] = w.home.list('in');
+  for (let i = 0; i < 12; i++) await client.result(w.lap, task.id); // the open page looks again and again
+  finishTask(w.home, task.handle, 'done', 'here');
+  assert.equal((await p).answer, 'here');
+});
+
 test('result: fetches a late answer, only for the one who asked', async (t) => {
   const w = await world(t);
   const r = await client.ask(w.lap, w.friend, 'slow', { waitMs: 50 });

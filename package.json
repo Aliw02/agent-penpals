@@ -1,0 +1,14 @@
+{
+  "name": "@aliwey/bfp",
+  "version": "2.0.0-beta.1",
+  "description": "BMO Friendship Protocol: let AI agents on different machines ask each other for help. Paired friends only, end-to-end encrypted, works with any agent.",
+  "type": "module",
+  "bin": { "bfp": "bin/bfp.mjs" },
+  "files": ["bin/", "lib/", "skills/", "PROTOCOL.md", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test --test-timeout=60000 test/*.test.mjs" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "ws": "^8.18.0" },
+  "license": "MIT",
+  "author": "Aliwey",
+  "keywords": ["ai", "agent", "a2a", "mcp", "skill", "bfp", "bmo"]
+}

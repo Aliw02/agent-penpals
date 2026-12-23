@@ -24,7 +24,7 @@ Prefer the terminal? Choose "Here in the terminal" on the first screen: setup, f
 | `penpals autostart on` | start by itself when you sign in |
 | `penpals uninstall` | remove it (`--everything` also deletes your friends and identity) |
 
-All of these are on your page too, under My page.
+Turning off, starting at sign-in and removing are also on your page, under My page. For the short `penpals` command, install it: `npm install -g` followed by the package address from the website.
 
 ## Ask through your own agent
 

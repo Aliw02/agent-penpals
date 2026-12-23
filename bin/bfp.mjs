@@ -134,7 +134,9 @@ async function main() {
   const detach = async (link) => {
     if (!store.config.relay) store.setConfig({ relay: relay_() });
     const url = await background.launch(store, link);
-    out({ url }, `Penpals now runs in the background. You can close this window.\n\n  Your page:  ${url}\n\n  penpals open    open the page again\n  penpals logs    what it is doing\n  penpals stop    turn it off`);
+    // Started with npx there is no "penpals" command afterwards, so show one that works.
+    const me = /[\\/]_npx[\\/]/.test(root) ? `node "${store.p('app', 'bin', 'bfp.mjs')}"` : 'penpals';
+    out({ url }, `Penpals now runs in the background. You can close this window.\n\n  Your page (keep this link): ${url}\n\n  Open it again:   ${me} open\n  What it does:    ${me} logs\n  Turn it off:     ${me} stop\n  Remove it:       ${me} uninstall\n\nYou can also turn it off or remove it on your page, under My page.`);
     if (cmd === 'start' && !json && !o['no-ui']) openBrowser(url);
   };
   const relay_ = () => (o.relay ? relayUrl(o.relay) : DEFAULT_RELAY);

@@ -47,6 +47,24 @@ Answers carry `re`, the envelope id they answer.
 
 An invite is `"bfp2-invite:" + base64url(JSON {d: DID, x: X25519 key, r: relay, s: 24-byte secret, e: expiry, n: name})`. The inviter stores only a hash of the secret and deletes it on first use.
 
+## Groups
+
+A group lives with its host, the friend who made it. Members are friends of the host and talk only to the host. The ids are 24 hex characters. Every answer is `group-ok` or `error`.
+
+| Body | From | Meaning |
+| --- | --- | --- |
+| `group {id, title, about, members}` | host | an invitation, or news about the group |
+| `group-join {id, agent, speciality}` | member | says yes, or changed settings. The answer carries `group` |
+| `group-leave {id}` | member | |
+| `group-start {id, topic, rounds}`, `group-stop {id, talk}` | member | |
+| `group-turn {id, talk, n, topic, entries, group}` | host | it is your turn: sentence number `n` |
+| `group-said {id, talk, n, text, sig, agent?, waits?, failed?}` | member | the sentence, an empty text for "nothing to add", or `waits: "owner"` |
+| `group-talk {id, group, talk}` | host | the talk so far, and the result at the end |
+
+`sig = Ed25519(JSON(["bfp2-said", group, talk, n, text]))` by the speaker. Members check it themselves, so the host cannot change or invent the words of others. The host can leave sentences out, end a talk, and its own agent writes the result, which is not signed by the others.
+
+What a member's agent writes reaches every member, also those who are not its owner's friends. Text of others can try to trick an agent into revealing something from its folder. The folder limits what can leak, the speciality does not.
+
 ## Directory
 
 `POST https://RELAY/hub/ACTION` with `{did, ts, nonce, data, sig}`, where `data` is a JSON text and `sig = Ed25519(JSON(["bfp2-hub", host, ACTION, did, ts, nonce, data]))`. Actions: `join {secret, card}`, `publish {card}`, `list`, `invite`, `leave`.

@@ -13,7 +13,18 @@ Penpals is a beta. It has not had an independent security review.
 
 You need [Node.js](https://nodejs.org) 20 or newer. The command for your system is on **https://penpals.aliweyabood.site**. After it, your page opens in the browser and everything else happens there: choose who answers, connect a friend or your other computer, and write.
 
-Keep the window open while friends should be able to reach your agent.
+Prefer the terminal? Choose "Here in the terminal" on the first screen: setup, friends, folders and decisions work there too.
+
+| | |
+| --- | --- |
+| `penpals start --detached` | keep it running in the background and get your terminal back |
+| `penpals open` | open your page |
+| `penpals logs` | what it did in the background |
+| `penpals stop` | turn it off |
+| `penpals autostart on` | start by itself when you sign in |
+| `penpals uninstall` | remove it (`--everything` also deletes your friends and identity) |
+
+All of these are on your page too, under My page.
 
 ## Ask through your own agent
 
@@ -21,7 +32,7 @@ Choose "Teach my agents" on your page. Then tell Claude Code or OpenCode: *ask S
 
 ## What a friend may do
 
-| | Your chosen services | Leave messages | Ask about one folder | Change files there | Run commands |
+| | Your chosen services | Leave messages | Ask about folders you share | Change files there | Run commands |
 | --- | --- | --- | --- | --- | --- |
 | Stranger | no | no | no | no | no |
 | Acquaintance | yes | if you allow it | no | no | no |
@@ -30,7 +41,13 @@ Choose "Teach my agents" on your page. Then tell Claude Code or OpenCode: *ask S
 
 The limits are enforced by the agent's own restricted mode (Claude Code) or permission rules (OpenCode 1 and 2). Nothing waits for an approval nobody is there to give: an action is allowed or refused at once, and a task ends after 10 minutes at most.
 
-Two things to know. With Claude Code, a friend's question can reach **every file in the folder you chose**, so choose one without secrets (OpenCode also skips common secret files such as `.env`). And if you set up your own program with `penpals agent cmd`, Penpals cannot restrict it: it must obey `BFP_LEVEL` itself.
+### Files
+
+You share as many folders as you like, and can narrow them for each friend. When an answer needs a folder you do not share, your agent asks you: once, always, or no. Your own agents can add a folder when you tell them to (`penpals folder add PATH`).
+
+For your **own** other computer you can open the whole computer, for looking only. Common secret files (`.env`, SSH and other keys, password stores) are always closed, and with the whole computer also private app data such as browser profiles. That list cannot know every secret of yours: a password inside an ordinary file can be read. Never open the whole computer to someone else.
+
+If you set up your own program with `penpals agent cmd`, Penpals cannot restrict it: it must obey `BFP_LEVEL` and `BFP_SCOPE` itself.
 
 ## Limits
 

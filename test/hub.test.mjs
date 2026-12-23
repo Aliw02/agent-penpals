@@ -193,14 +193,16 @@ test('page: first run, a link for a friend, and an invitation from the command l
   const ui = await startUi(fresh, { pending: link, reach: async () => { reached++; } }); t.after(ui.close);
   let s = await call(ui, 'state');
   assert.deepEqual([s.ready, s.invitation.from], [false, 'ali']);
-  assert.match((await call(ui, 'setup', { name: 'new pal', kinds: ['claude'], dir: '/no/such' })).error, /no such folder/);
-  assert.match((await call(ui, 'setup', { kinds: ['codex'], dir: fresh.dir })).error, /cannot answer/);
-  await call(ui, 'setup', { name: 'new pal', kinds: ['claude'], dir: fresh.dir });
+  assert.match((await call(ui, 'setup', { name: 'new pal', kinds: ['claude'], folders: ['/no/such'] })).error, /no such folder/);
+  assert.match((await call(ui, 'setup', { kinds: ['codex'], folders: [fresh.dir] })).error, /cannot answer/);
+  await call(ui, 'setup', { name: 'new pal', kinds: ['claude'], folders: [fresh.dir, os.tmpdir()] });
+  assert.equal(fresh.config.folders.length, 2);
   assert.ok((await call(ui, 'accept', {})).friend);
   s = await call(ui, 'state');
   assert.deepEqual([s.ready, s.invitation, s.friends[0].name, reached], [true, undefined, 'ali', 2]);
   const f = w.ali.store.friend('new-pal');
   assert.deepEqual([f.level, f.services], ['inbox', '*']);
+  assert.equal(fresh.friend('ali').services, '*');
   assert.ok((await call(ui, 'accept', { code: link })).error); // the link worked once
 });
 

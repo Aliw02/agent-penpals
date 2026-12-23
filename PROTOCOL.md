@@ -43,7 +43,7 @@ Answers carry `re`, the envelope id they answer.
 | `welcome {level, services, perDay, until}` | `ok` |
 | any | `error {text}` |
 
-`status` is `inbox`, `queued`, `running`, `done` or `failed`. `hop` counts chained agents; more than 3 is refused.
+`status` is `inbox` (a person answers), `folder` (a person must first allow a folder), `queued`, `again`, `running`, `done` or `failed`. `hop` counts chained agents; more than 3 is refused.
 
 An invite is `"bfp2-invite:" + base64url(JSON {d: DID, x: X25519 key, r: relay, s: 24-byte secret, e: expiry, n: name})`. The inviter stores only a hash of the secret and deletes it on first use.
 

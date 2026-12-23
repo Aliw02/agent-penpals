@@ -8,7 +8,8 @@ import { detectAgents } from '../lib/detect.mjs';
 import * as client from '../lib/client.mjs';
 import { relayUrl } from '../lib/link.mjs';
 import { Node, finishTask } from '../lib/node.mjs';
-import { AUTO, readAccess, removeService, saveService, setProfile } from '../lib/manage.mjs';
+import { AUTO, addFolder, readAccess, realFolder, removeFolder, removeService, saveService, setAnswering, setProfile } from '../lib/manage.mjs';
+import * as background from '../lib/background.mjs';
 import { openBrowser, startUi } from '../lib/ui.mjs';
 import { friendList, inbox, label, safe } from '../lib/view.mjs';
 
@@ -18,7 +19,14 @@ const { version, penpals: { relay: DEFAULT_RELAY } } = JSON.parse(fs.readFileSyn
 const HELP = `penpals ${version} - your AI agent can ask a friend's agent for help
 
 Quick start
-  penpals start [LINK]           opens your page in the browser and keeps you reachable; everything else is there
+  penpals [start] [LINK]         set up, connect friends and stay reachable, here or in the browser
+  penpals start --detached       the same in the background: the terminal is free again (short: -d)
+  penpals open                   your page in the browser
+  penpals logs                   what it did in the background
+  penpals stop                   turn it off
+  penpals autostart on|off       start by itself when you sign in to this computer
+  penpals folder add|remove PATH, folder list                  folders your agents may look in
+  penpals uninstall              remove it from this computer (--everything also deletes friends and identity)
 
 The same from the terminal ("bfp" and "penpals" are the same command)
   bfp join [CODE or LINK] [--dir FOLDER] [--agent claude,opencode|all|inbox] [--allow read]
@@ -51,15 +59,16 @@ Use
 
 What friends may do here
   bfp allow FRIEND none|inbox|read|write [--services a,b|all|none] [--per-day N|none] [--days N|none]
+            [--folders shared|all|PATH,PATH]    "all" is the whole computer without its secrets: only for your own machines
       none   only the services you gave them
       inbox  requests wait until you or your agent answers (default)
       read   your agent answers by itself and only looks things up
       write  your agent may also change files
   bfp unfriend FRIEND
-  bfp agent claude --dir FOLDER            answer with Claude Code, locked to FOLDER
-  bfp agent opencode --dir FOLDER [--model PROVIDER/MODEL]   answer with OpenCode, locked to FOLDER
-  bfp agent cmd --dir FOLDER -- PROG ARGS  any other agent: request on stdin, answer on stdout,
-                                           it must obey BFP_LEVEL (read or write) itself
+  bfp agent claude [--dir FOLDER]          answer with Claude Code, locked to your shared folders
+  bfp agent opencode [--dir FOLDER] [--model PROVIDER/MODEL]   the same with OpenCode
+  bfp agent cmd [--dir FOLDER] -- PROG ARGS any other agent: request on stdin, answer on stdout,
+                                           it must obey BFP_LEVEL and BFP_SCOPE itself
   bfp agent list | off [claude|opencode|cmd]    with several agents, the first answers unless a friend chooses
 
 Other
@@ -72,7 +81,7 @@ const options = {
   json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
   name: { type: 'string' }, relay: { type: 'string' }, 'import-identity': { type: 'string' },
   allow: { type: 'string' }, as: { type: 'string' }, minutes: { type: 'string' }, wait: { type: 'string' },
-  services: { type: 'string' }, service: { type: 'string' }, note: { type: 'string' }, 'per-day': { type: 'string' }, days: { type: 'string' }, block: { type: 'boolean' },
+  services: { type: 'string' }, service: { type: 'string' }, note: { type: 'string' }, 'per-day': { type: 'string' }, days: { type: 'string' }, block: { type: 'boolean' }, everything: { type: 'boolean' }, detached: { type: 'boolean', short: 'd' }, 'no-tui': { type: 'boolean' }, folders: { type: 'string' },
   owner: { type: 'string' }, about: { type: 'string' }, tags: { type: 'string' }, title: { type: 'string' }, hub: { type: 'string' }, url: { type: 'string' }, 'no-ui': { type: 'boolean' },
   agent: { type: 'string' }, dir: { type: 'string' }, model: { type: 'string' }, port: { type: 'string' }, host: { type: 'string' }, 'agent-timeout': { type: 'string' },
 };
@@ -85,11 +94,12 @@ async function main() {
   // Everything after "--" belongs to "agent cmd" and is never parsed as our options.
   const argv = process.argv.slice(2), cut = argv.indexOf('--');
   const rest = cut < 0 ? [] : argv.slice(cut + 1);
-  const { values: o, positionals: [cmd, ...args] } = parseArgs({ args: cut < 0 ? argv : argv.slice(0, cut), options, allowPositionals: true });
+  let { values: o, positionals: [cmd, ...args] } = parseArgs({ args: cut < 0 ? argv : argv.slice(0, cut), options, allowPositionals: true });
   json = !!o.json;
   if (o.version) return console.log(version);
-  if (o.help || !cmd || cmd === 'help') return console.log(HELP);
+  if (o.help || cmd === 'help' || (!cmd && !process.stdin.isTTY)) return console.log(HELP);
 
+  cmd ??= 'start';
   const out = (data, text) => console.log(json ? JSON.stringify(data) : text);
   const need = (i, what) => args[i] ?? usage(`missing ${what}. See: bfp help`);
   const num = (v, d, what) => { if (v === undefined) return d; const n = Number(v); return Number.isFinite(n) && n >= 0 ? n : usage(`${what} must be a number`); };
@@ -120,9 +130,17 @@ async function main() {
 
   const store = new Store();
   const relay = () => o.relay ? relayUrl(o.relay) : store.config.relay ?? usage('no relay yet. Run: bfp setup --relay wss://...');
+  /** Gives the terminal back and keeps running. */
+  const detach = async (link) => {
+    if (!store.config.relay) store.setConfig({ relay: relay_() });
+    const url = await background.launch(store, link);
+    out({ url }, `Penpals now runs in the background. You can close this window.\n\n  Your page:  ${url}\n\n  penpals open    open the page again\n  penpals logs    what it is doing\n  penpals stop    turn it off`);
+    if (cmd === 'start' && !json && !o['no-ui']) openBrowser(url);
+  };
+  const relay_ = () => (o.relay ? relayUrl(o.relay) : DEFAULT_RELAY);
   const list = (v) => (v === undefined ? undefined : v === 'all' ? '*' : v === 'none' ? [] : v.split(',').map((x) => x.trim()).filter(Boolean));
   const limit = (v) => (v === 'none' ? null : v);
-  const accessOptions = (lv) => ({ level: lv, services: list(o.services), perDay: limit(o['per-day']), days: limit(o.days) });
+  const accessOptions = (lv) => ({ level: lv, services: list(o.services), scope: o.folders === undefined ? undefined : ['all', 'shared'].includes(o.folders) ? o.folders : o.folders.split(',').map(realFolder), perDay: limit(o['per-day']), days: limit(o.days) });
   const pageText = (c) => `${c.name}${c.online ? ' (online)' : ''}${c.owner ? `, ${c.owner}` : ''}${c.friend ? ' [friend]' : ''}\n  ${c.about || '(no description)'}${c.tags.length ? `\n  Good at: ${c.tags.join(', ')}` : ''}${c.services.map((s) => `\n  - ${s.id}: ${s.name}${s.about ? `. ${s.about}` : ''} (${s.access})`).join('')}`;
   const published = async () => { try { return (await client.publish(store)) ? 'Your page in the directory is up to date.' : 'You are not in a directory yet.'; } catch (e) { return `Saved here, but not published: ${e.message}`; } };
   const show = (r) => {
@@ -142,8 +160,8 @@ async function main() {
     } // falls through
     case 'status': {
       const c = store.config;
-      const s = { did: store.me.did, name: c.name, relay: c.relay ?? null, serving: store.serving(), agents: c.agents, friends: store.friends().length, inbox: inbox(store).length };
-      return out(s, `Name:    ${s.name}\nDID:     ${s.did}\nRelay:   ${s.relay ?? 'not set'}\nServing: ${s.serving ? 'yes' : 'no (friends cannot reach you; run: bfp serve)'}\nAgents:  ${s.agents.map((a) => `${a.kind} in ${a.dir}`).join(', ') || 'none (requests go to the inbox)'}\nFriends: ${s.friends}\nInbox:   ${s.inbox}`);
+      const s = { did: store.me.did, name: c.name, relay: c.relay ?? null, serving: store.serving(), agents: c.agents, folders: c.folders, friends: store.friends().length, inbox: inbox(store).length };
+      return out(s, `Name:    ${s.name}\nDID:     ${s.did}\nRelay:   ${s.relay ?? 'not set'}\nServing: ${s.serving ? 'yes' : 'no (friends cannot reach you; run: bfp serve)'}\nAgents:  ${s.agents.map((a) => a.kind).join(', ') || 'none (requests go to the inbox)'}\nFolders: ${s.folders.join(', ') || 'none'}\nFriends: ${s.friends}\nInbox:   ${s.inbox}`);
     }
     case 'invite': {
       const lv = level(o.allow) ?? 'inbox', r = relay();
@@ -183,29 +201,80 @@ async function main() {
       return out({ friend: f.name, they_may: f.level, services: f.services, per_day: f.perDay, until: f.until, told }, `${f.name} may now: ${f.level}${f.services.length ? `, services: ${f.services === '*' ? 'all' : f.services.join(', ')}` : ''}${f.perDay ? `, ${f.perDay} per day` : ''}${f.until ? `, until ${new Date(f.until).toISOString().slice(0, 10)}` : ''}`);
     }
     case 'unfriend': { const f = store.unfriend(need(0, 'FRIEND')); return out({ removed: f.name }, `Removed ${f.name}`); }
+    case 'open': {
+      const url = store.serving() && store.read('ui.json')?.url;
+      if (!url) usage('Penpals is not running. Start it with: penpals start');
+      out({ url }, `Opening ${url}`);
+      if (!json) openBrowser(url);
+      return;
+    }
+    case 'stop': return out({ stopped: await background.stop(store) }, 'Penpals is off. Friends cannot reach your agent now.');
+    case 'autostart': {
+      if (args[0] === 'on') background.turnOn(store); else if (args[0] === 'off') background.turnOff(); else if (args[0]) usage('use: penpals autostart on|off');
+      const on = background.isOn();
+      return out({ on }, on ? 'Penpals starts by itself when you sign in to this computer.' : 'Penpals does not start by itself.');
+    }
+    case 'logs': return out({ log: background.readLog(store) }, safe(background.readLog(store)) || 'Nothing yet. The log is written when Penpals runs detached.');
+    case 'uninstall': {
+      await background.stop(store);
+      background.uninstall(store, { everything: o.everything });
+      return out({ removed: true, everything: !!o.everything }, `Penpals is removed.${o.everything ? '' : ` Your identity and friends are still in ${store.dir}. To delete them too: penpals uninstall --everything`}`);
+    }
+    case 'folder': {
+      if (args[0] === 'add') addFolder(store, need(1, 'PATH'));
+      else if (args[0] === 'remove') removeFolder(store, store.config.folders.includes(args[1]) ? args[1] : path.resolve(need(1, 'PATH')));
+      else if (args[0] && args[0] !== 'list') usage('use: penpals folder add|remove PATH, or penpals folder list');
+      const l = store.config.folders;
+      return out({ folders: l }, l.join('\n') || 'No folders are shared.');
+    }
+    case 'run':
     case 'start': {
-      if (!store.config.relay) store.setConfig({ relay: o.relay ? relayUrl(o.relay) : DEFAULT_RELAY });
+      const alone = cmd === 'run';
+      if (o.detached && !store.serving()) return detach(args[0]);
+      if (!store.config.relay) store.setConfig({ relay: relay_() });
       if (o.name) store.setConfig({ name: cleanName(o.name) });
-      let node, starting;
-      // Connects once there is something to be reachable for, and again after joining through another relay.
+      if (store.serving()) {
+        const url = store.read('ui.json')?.url;
+        if (alone) return log('Penpals is already running');
+        if (url && !args[0]) { out({ url }, `Penpals is already running. Your page:\n\n  ${url}`); if (!o['no-ui'] && !json) openBrowser(url); return; }
+        if (args[0]) usage('Penpals is already running. Open your page with "penpals open", choose Connect someone, and paste the link there');
+        usage('Penpals is already running in another window');
+      }
+      store.lock();
+      let node, starting, tui, ui;
+      const note = (m) => (tui ? tui.note(m) : log(m));
       const reach = () => (starting ??= (async () => {
-        if (store.serving()) return; // another window already does it
-        store.lock();
-        node = new Node(store, relay(), { log });
-        node.onReplaced = () => { log('Penpals is now open somewhere else with the same identity.'); quit(1); };
-        try { await node.start(); } catch (e) { node.stop(); node = undefined; store.unlock(); throw e; }
+        node = new Node(store, relay(), { log: note });
+        node.onReplaced = () => { note('Penpals is now open somewhere else with the same identity.'); quit(1); };
+        try { await node.start(); } catch (e) { node.stop(); throw e; }
       })().catch((e) => { starting = undefined; throw e; }));
-      const quit = (c) => { node?.stop(); store.unlock(); setTimeout(() => process.exit(c), 200); };
+      const release = () => { node?.stop(); ui?.close(); tui?.close(); store.unlock(); store.remove('ui.json'); };
+      const quit = (c) => { release(); setTimeout(() => process.exit(c), 200); };
+      const leave = (how, everything) => {
+        release();
+        if (how === 'hide') background.launch(store).catch((e) => log(e.message));
+        if (how === 'remove') background.uninstall(store, { everything });
+        setTimeout(() => process.exit(0), 300);
+      };
       process.on('SIGINT', () => quit(0));
       process.on('SIGTERM', () => quit(0));
-      const tend = async () => { if (store.config.hub) try { await client.publish(store); await client.retryKnocks(store); } catch (e) { log(e.message); } };
-      const ui = await startUi(store, { port: num(o.port, 0, '--port'), pending: args[0], reach });
+      process.on('SIGHUP', () => quit(0));
+      const tend = async () => { if (store.config.hub) try { await client.publish(store); await client.retryKnocks(store); } catch (e) { note(e.message); } };
+      ui = await startUi(store, { port: num(o.port, 9754, '--port'), fallback: true, pending: args[0], reach, leave });
+      store.write('ui.json', { url: ui.url, pid: process.pid });
+      if (background.isOn()) background.writeShortcut(ui.url);
+      (async () => { // the first connection may fail while offline
+        for (let wait = 2000; ; wait = Math.min(wait * 2, 60_000)) try { await reach(); break; } catch (e) { note(e.message); await new Promise((r) => setTimeout(r, wait)); }
+        tend(); setInterval(tend, 3600_000);
+      })();
+      if (alone) return log(`running, page on port ${new URL(ui.url).port}`);
+      if (process.stdin.isTTY && process.stderr.isTTY && !json && !o['no-tui'] && !o['no-ui']) {
+        const { startTui } = await import('../lib/tui.mjs');
+        tui = await startTui({ store, url: ui.url, pending: args[0], reach, leave, open: () => openBrowser(ui.url) });
+        return;
+      }
       out({ url: ui.url }, `Penpals is running. Your page, only on this computer:\n\n  ${ui.url}\n\nKeep this window open so friends can reach your agent. Ctrl+C stops it.`);
       if (!o['no-ui'] && !json) openBrowser(ui.url);
-      for (let wait = 2000; ; wait = Math.min(wait * 2, 60_000)) { // the first connection may fail while offline
-        try { await reach(); break; } catch (e) { log(e.message); await new Promise((r) => setTimeout(r, wait)); }
-      }
-      tend(); setInterval(tend, 3600_000);
       return;
     }
     case 'ui': {
@@ -257,14 +326,16 @@ async function main() {
       if (kind === 'off') store.setAgents(args[1] ? store.config.agents.filter((a) => a.kind !== args[1]) : []);
       else if (kind && kind !== 'list') {
         if (!['claude', 'opencode', 'cmd'].includes(kind)) usage('use: bfp agent claude|opencode|cmd|list|off');
-        const dir = fs.realpathSync(o.dir ?? usage('choose the folder the agent works in: --dir FOLDER'));
+        if (o.dir) addFolder(store, o.dir);
+        if (!store.config.folders.length) usage('choose a folder it may look in: --dir FOLDER');
         if (kind === 'cmd' && !rest.length) usage('use: bfp agent cmd --dir FOLDER -- PROGRAM ARGS');
-        const a = kind === 'cmd' ? { kind, dir, argv: rest } : { kind, dir, ...(kind === 'opencode' && o.model && { model: o.model }) };
-        const all = store.config.agents, i = all.findIndex((x) => x.kind === kind);
+        const a = kind === 'cmd' ? { kind, argv: rest } : { kind, ...(kind === 'opencode' && o.model && { model: o.model }) };
+        const { agents: all, folders } = store.config, i = all.findIndex((x) => x.kind === kind);
         store.setAgents(i < 0 ? [...all, a] : all.with(i, a));
+        store.setConfig({ folders });
       }
       const l = store.config.agents;
-      return out({ agents: l }, l.length ? `${l.map((a) => `${a.kind}${a.argv ? ` (${a.argv.join(' ')})` : ''} in ${a.dir}`).join('\n')}\nThey answer friends with level read or write.${l.some((a) => a.kind === 'cmd') ? '\nBFP cannot limit the "cmd" program: it must obey BFP_LEVEL itself.' : ''}` : 'No agents. Requests go to the inbox.');
+      return out({ agents: l }, l.length ? `${l.map((a) => `${a.kind}${a.argv ? ` (${a.argv.join(' ')})` : ''}`).join('\n')}\nFolders: ${store.config.folders.join(', ')}\nThey answer friends with level read or write.${l.some((a) => a.kind === 'cmd') ? '\nBFP cannot limit the "cmd" program: it must obey BFP_LEVEL itself.' : ''}` : 'No agents. Requests go to the inbox.');
     }
     case 'join': {
       const tty = process.stdin.isTTY;
@@ -290,9 +361,10 @@ async function main() {
       }
       for (const k of kinds) if (!AUTO.includes(k)) usage(`"${k}" cannot answer by itself. Use claude, opencode, all or inbox`);
       if (kinds.length) {
-        const dir = unquote(o.dir ?? await ask('Folder they may look at (friends can see every file in it)')) ?? usage('choose the folder friends may look at: --dir FOLDER');
-        if (!fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory()) usage(`no such folder: ${dir}`);
-        store.setAgents(kinds.map((kind) => ({ kind, dir: fs.realpathSync(dir), ...(kind === 'opencode' && o.model && { model: o.model }) })));
+        const dir = unquote(o.dir ?? await ask('Folder they may look at (friends can see every file in it)', store.config.folders[0])) ?? usage('choose the folder friends may look at: --dir FOLDER');
+        store.setConfig({ folders: [...new Set([...store.config.folders, realFolder(dir)])] });
+        setAnswering(store, kinds);
+        if (o.model) store.setAgents(store.config.agents.map((a) => (a.kind === 'opencode' ? { ...a, model: o.model } : a)));
       } else store.setAgents([]);
 
       const code = args[0] ?? (store.friends().length || store.config.hub ? null : unquote(await ask('Invitation code or link')) ?? usage('missing CODE'));
@@ -307,9 +379,10 @@ async function main() {
         if (!store.config.relay) store.setConfig({ relay: r.friend.relay });
       }
       console.error(friendList(store).map((f) => `Friend: ${f.name} (may: ${f.they_may})`).join('\n'));
-      console.error('Keep this window open. Ctrl+C makes you unreachable.');
+      if (!o.detached) console.error('Keep this window open, or run it in the background with --detached. Ctrl+C makes you unreachable.');
     } // falls through
     case 'serve': {
+      if (o.detached) { store.setConfig({ ready: true }); if (store.serving()) usage('Penpals is already running. See: penpals logs'); return detach(); }
       const node = new Node(store, relay(), { log, agentTimeoutMs: num(o['agent-timeout'], 600, '--agent-timeout') * 1000 });
       const quit = (code) => { node.stop(); store.unlock(); setTimeout(() => process.exit(code), 200); };
       store.lock();

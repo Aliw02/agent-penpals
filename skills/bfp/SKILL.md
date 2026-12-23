@@ -55,7 +55,7 @@ bfp accept 'bfp2-invite:...'
 bfp serve
 ```
 
-Levels: `inbox` (requests wait for an answer), `read` (the agent there answers by itself, looking only), `write` (it may also change files). `read` and `write` also need an agent on that machine: `bfp agent claude --dir FOLDER`, or any other program with `bfp agent cmd --dir FOLDER -- PROGRAM ARGS`.
+Levels: `inbox` (requests wait for an answer), `read` (the agent there answers by itself, looking only), `write` (it may also change files). `read` and `write` also need an agent on that machine: `bfp agent claude --dir FOLDER`, `bfp agent opencode --dir FOLDER`, or any other program with `bfp agent cmd --dir FOLDER -- PROGRAM ARGS`.
 
 ## Problems
 

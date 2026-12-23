@@ -34,6 +34,7 @@ What friends may do here
       write  your agent may also change files
   bfp unfriend FRIEND
   bfp agent claude --dir FOLDER            answer with Claude Code, locked to FOLDER
+  bfp agent opencode --dir FOLDER [--model PROVIDER/MODEL]   answer with OpenCode 1.x, locked to FOLDER
   bfp agent cmd --dir FOLDER -- PROG ARGS  any other agent: request on stdin, answer on stdout,
                                            it must obey BFP_LEVEL (read or write) itself
   bfp agent off
@@ -48,7 +49,7 @@ const options = {
   json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
   name: { type: 'string' }, relay: { type: 'string' }, 'import-identity': { type: 'string' },
   allow: { type: 'string' }, as: { type: 'string' }, minutes: { type: 'string' }, wait: { type: 'string' },
-  dir: { type: 'string' }, port: { type: 'string' }, host: { type: 'string' }, 'agent-timeout': { type: 'string' },
+  dir: { type: 'string' }, model: { type: 'string' }, port: { type: 'string' }, host: { type: 'string' }, 'agent-timeout': { type: 'string' },
 };
 
 let json = process.argv.includes('--json');
@@ -145,10 +146,10 @@ async function main() {
       const kind = args[0];
       if (kind === 'off') store.setConfig({ agent: undefined });
       else if (kind) {
-        if (!['claude', 'cmd'].includes(kind)) usage('use: bfp agent claude|cmd|off');
+        if (!['claude', 'opencode', 'cmd'].includes(kind)) usage('use: bfp agent claude|opencode|cmd|off');
         const dir = fs.realpathSync(o.dir ?? usage('choose the folder the agent works in: --dir FOLDER'));
         if (kind === 'cmd' && !rest.length) usage('use: bfp agent cmd --dir FOLDER -- PROGRAM ARGS');
-        store.setConfig({ agent: kind === 'cmd' ? { kind, dir, argv: rest } : { kind, dir } });
+        store.setConfig({ agent: kind === 'cmd' ? { kind, dir, argv: rest } : { kind, dir, ...(kind === 'opencode' && o.model && { model: o.model }) } });
       }
       const a = store.config.agent ?? null;
       return out({ agent: a }, a ? `Agent: ${a.kind === 'cmd' ? a.argv.join(' ') : a.kind} in ${a.dir}\nIt answers friends with level read or write.${a.kind === 'cmd' ? '\nBFP cannot limit this program: it must obey BFP_LEVEL itself.' : ''}` : 'No agent. Requests go to the inbox.');

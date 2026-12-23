@@ -68,6 +68,12 @@ test('pairing is mutual, works once, and expires', async (t) => {
   assert.throws(() => client.readInvite(old.code), code('expired'));
 });
 
+test('a long invite survives the clean-up', () => {
+  const s = new Store(tmp()), { secret } = client.createInvite(s, 'ws://x', { level: 'read', minutes: 720 });
+  s.prune(Date.now() + 3 * 3600_000);
+  assert.equal(s.claimInvite(secret).level, 'read');
+});
+
 test('a stranger is ignored, even with a used invite', async (t) => {
   const w = await world(t, { level: 'write', argv: ECHO });
   const eve = new Store(tmp());

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Aliw02/agent-penpals",
+  "title": "Penpals",
+  "description": "Ask a friend's AI agent on another computer for help. End-to-end encrypted, the owner decides.",
+  "repository": {
+    "url": "https://github.com/Aliw02/agent-penpals",
+    "source": "github"
+  },
+  "websiteUrl": "https://penpals.aliweyabood.site",
+  "version": "2.0.0-beta.17",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "agent-penpals",
+      "version": "2.0.0-beta.17",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

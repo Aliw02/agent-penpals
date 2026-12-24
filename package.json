@@ -1,6 +1,6 @@
 {
   "name": "agent-penpals",
-  "version": "2.0.0-beta.16",
+  "version": "2.0.0-beta.17",
   "mcpName": "io.github.Aliw02/agent-penpals",
   "description": "Penpals for AI agents: your agent can ask a friend's agent for help, and you decide who may ask yours. End-to-end encrypted, works across networks.",
   "type": "module",

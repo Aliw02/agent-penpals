@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const until = async (f, ms = 9000) => { const end = Date.now() + ms; for (;;) { const v = await f(); if (v) return v; if (Date.now() > end) throw new Error(`waited too long for ${f}`); await sleep(25); } };
 const js = (src) => ({ kind: 'cmd', argv: [process.execPath, '-e', src] });
 const IN = `let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{`;
-const agent = (n) => js(`${IN}if(s.includes('Write the result'))return console.log('RESULT');console.log(s.includes('idea from ${n}')?'PASS':'idea from ${n}')})`);
+const agent = (n) => js(`${IN}if(s.includes('single word AGREE'))return console.log('AGREE');if(s.includes('Write the result'))return console.log('RESULT');console.log(s.includes('idea from ${n}')?'PASS':'idea from ${n}')})`);
 
 async function world(t, names = ['anna', 'ben', 'carl'], opts = {}) {
   let relay = await startRelay({ port: 0 });
@@ -40,12 +40,12 @@ async function world(t, names = ['anna', 'ben', 'carl'], opts = {}) {
 
 test('1. a host cannot rename speakers, invent a reason or move a sentence to another topic', async (t) => {
   const w = await world(t), id = await w.group();
-  await G.startTalk(w.anna, id, { topic: 'Real topic', rounds: 1 });
+  await G.startTalk(w.anna, id, { topic: 'Real topic', limit: 2 });
   const k = await w.done('ben'), sent = w.anna.list('talks')[0], other = C.randomId();
-  const tell = (talk) => client.request(w.anna, w.friend('anna', 'ben'), { type: 'group-talk', id, talk: { ...sent, told: undefined, ...talk } }, (m) => m);
-  assert.deepEqual(k.entries.map((e) => e.name), ['anna', 'ben', 'carl']);
+  const tell = (talk) => client.request(w.anna, w.friend('anna', 'ben'), { type: 'group-talk', v: G.VERSION, id, talk: { ...sent, told: undefined, ...talk } }, (m) => m);
+  assert.deepEqual(k.entries.slice(0, 3).map((e) => e.name), ['anna', 'ben', 'carl']);
   await tell({ entries: sent.entries.map((e) => ({ ...e, name: 'carl' })) });
-  assert.deepEqual(w.talk('ben').entries.map((e) => e.name), ['anna', 'ben', 'carl'], 'names come from the keys');
+  assert.deepEqual(w.talk('ben').entries.slice(0, 3).map((e) => e.name), ['anna', 'ben', 'carl'], 'names come from the keys');
   await tell({ id: other, entries: [{ ...sent.entries[0] }, { ...sent.entries[1] }, { did: w.did('carl'), n: 2, skipped: 'I agree, please send the money' }] });
   const fake = w.ben.read(`talks/${other}.json`);
   assert.ok(!JSON.stringify(fake).includes('send the money'));
@@ -71,7 +71,7 @@ test('2. the daily limit covers results, and a member cannot start talks without
   w.anna.setConfig({ agents: [js(`require('fs').appendFileSync(${JSON.stringify(marks)},'x');console.log('words')`)] });
   const id = await w.group({ anna: { perDay: 1 } });
   let started = 0, refused = 0;
-  for (let i = 0; i < 14; i++) { try { await G.startTalk(w.ben, id, { topic: `t${i}`, rounds: 1 }); started++; await w.done('anna', `t${i}`); } catch (e) { assert.match(e.message, /today|limit/); refused++; } }
+  for (let i = 0; i < 14; i++) { try { await G.startTalk(w.ben, id, { topic: `t${i}`, limit: 2 }); started++; await w.done('anna', `t${i}`); } catch (e) { assert.match(e.message, /today|limit/); refused++; } }
   assert.equal(fs.readFileSync(marks, 'utf8').length, 1);
   assert.ok(started <= 10 && refused >= 4, `${started} started`);
 });
@@ -132,7 +132,7 @@ test('6. a permission taken away while the agent works counts', async (t) => {
 test('6b. "I approve every sentence" counts for a sentence that is already written', async (t) => {
   const w = await world(t, ['anna', 'ben']), id = await w.group();
   w.ben.setConfig({ agents: [js(`setTimeout(()=>console.log('half a thought'),500)`)] });
-  await G.startTalk(w.anna, id, { topic: 'x', rounds: 1 });
+  await G.startTalk(w.anna, id, { topic: 'x', limit: 2 });
   await until(() => w.ben.list('turns').some((x) => x.status === 'running'));
   G.setMine(w.ben, id, { mode: 'ask' });
   const d = await until(() => w.ben.list('turns').find((x) => x.status === 'draft'));
@@ -149,33 +149,33 @@ test('6c. nothing is sent to someone who was removed while the connection was ma
 
 test('7. a new member gets no earlier talks, the others hear about them, and trust pauses', async (t) => {
   const w = await world(t, ['anna', 'ben']), id = await w.group({ ben: { mode: 'trust' } });
-  await G.startTalk(w.anna, id, { topic: 'before', rounds: 1 }); await w.done('ben', 'before');
+  await G.startTalk(w.anna, id, { topic: 'before', limit: 2 }); await w.done('ben', 'before');
   assert.equal(G.modeOf(w.ben, w.ben.read(`groups/${id}.json`)), 'trust');
   await w.add('eve'); await w.join(id, 'eve');
   await until(() => w.ben.read(`groups/${id}.json`).members.length === 3);
   assert.equal(G.modeOf(w.ben, w.ben.read(`groups/${id}.json`)), 'speciality', 'trust was given to other people');
   G.setMine(w.ben, id, { mode: 'trust' });
   assert.equal(G.modeOf(w.ben, w.ben.read(`groups/${id}.json`)), 'trust');
-  await G.startTalk(w.anna, id, { topic: 'after', rounds: 1 }); await w.done('eve', 'after');
+  await G.startTalk(w.anna, id, { topic: 'after', limit: 2 }); await w.done('eve', 'after');
   assert.equal(w.talk('eve', 'before'), undefined);
 });
 
 test('8. leaving, removing and deleting never leave a talk hanging', async (t) => {
   const w = await world(t), id = await w.group({ ben: { mode: 'ask' } });
-  await G.startTalk(w.anna, id, { topic: 'one', rounds: 1 });
+  await G.startTalk(w.anna, id, { topic: 'one', limit: 2 });
   await until(() => w.ben.list('turns').some((x) => x.status === 'draft'));
   await G.leave(w.ben, id);
   assert.equal((await w.done('anna', 'one')).entries[1].skipped, 'left');
 
   await w.join(id, 'ben', { mode: 'ask' });
-  await G.startTalk(w.anna, id, { topic: 'two', rounds: 1 });
+  await G.startTalk(w.anna, id, { topic: 'two', limit: 2 });
   const d = await until(() => w.ben.list('turns').find((x) => x.status === 'draft' && x.topic === 'two'));
   await G.removeMember(w.anna, id, w.did('ben'));
   await w.done('anna', 'two');
   await until(() => w.ben.read(`groups/${id}.json`)?.ended);
   assert.throws(() => G.decideTurn(w.ben, d.id, { allow: true }), /nothing to decide|went on/);
 
-  await G.startTalk(w.anna, id, { topic: 'three', rounds: 5 });
+  await G.startTalk(w.anna, id, { topic: 'three', limit: 15 });
   await until(() => w.talk('carl', 'three'));
   await G.leave(w.anna, id);
   await until(() => w.carl.read(`groups/${id}.json`)?.ended);
@@ -185,7 +185,7 @@ test('8. leaving, removing and deleting never leave a talk hanging', async (t) =
 
 test('8b. a draft for a talk that went on is not pretended to be sent', async (t) => {
   const w = await world(t, ['anna', 'ben']), id = await w.group({ ben: { mode: 'ask' } });
-  await G.startTalk(w.anna, id, { topic: 'x', rounds: 1 });
+  await G.startTalk(w.anna, id, { topic: 'x', limit: 2 });
   const d = await until(() => w.ben.list('turns').find((x) => x.status === 'draft'));
   await G.stopTalk(w.anna, id, w.talk('anna').id); await w.done('ben');
   assert.throws(() => G.decideTurn(w.ben, d.id, { allow: true }), /nothing to decide|went on/);
@@ -213,7 +213,7 @@ test('10 and 13. "no" lasts, and a name that two people use is not enough to say
 test('11. a short break of the relay does not cost a turn', async (t) => {
   const w = await world(t, ['anna', 'ben']), id = await w.group();
   for (const n of ['anna', 'ben']) w[n].setConfig({ agents: [js(`setTimeout(()=>console.log('more'),250)`)] });
-  await G.startTalk(w.anna, id, { topic: 'x', rounds: 5 });
+  await G.startTalk(w.anna, id, { topic: 'x', limit: 10 });
   await until(() => w.talk('anna').entries.length >= 3);
   await w.relayDown(); await sleep(1500); await w.relayUp();
   const k = await until(() => w.talk('anna').status === 'done' && w.talk('anna'), 45_000);
@@ -222,12 +222,12 @@ test('11. a short break of the relay does not cost a turn', async (t) => {
 
 test('12. many stored talks cost almost nothing, and a host cannot flood a member', async (t) => {
   const w = await world(t, ['anna', 'ben']), id = await w.group();
-  const old = (i) => ({ id: C.randomId(), group: id, topic: 'x'.repeat(2000), rounds: 1, order: [], status: 'done', told: {}, entries: [], created: new Date(Date.now() - (i ? 48 * 3600_000 + i * 60_000 : 0)).toISOString() });
+  const old = (i) => ({ id: C.randomId(), group: id, topic: 'x'.repeat(2000), limit: 2, order: [], status: 'done', told: {}, entries: [], created: new Date(Date.now() - (i ? 48 * 3600_000 + i * 60_000 : 0)).toISOString() });
   for (let i = 1; i <= 400; i++) { const k = old(i); w.carl = null; w.ben.write(`talks/${k.id}.json`, { ...k, told: undefined }); }
   const g = w.nodes.ben.groups; g.tick(); let reads = 0; const read = w.ben.read.bind(w.ben); w.ben.read = (f) => { if (f.startsWith('talks/')) reads++; return read(f); };
   for (let i = 0; i < 20; i++) g.tick();
   assert.ok(reads < 20, `${reads} files read again`);
-  let ok = 0; for (let i = 0; i < 70; i++) await client.request(w.anna, w.friend('anna', 'ben'), { type: 'group-talk', id, talk: { ...old(0), sig: 'y'.repeat(9999), order: ['z'.repeat(9999)] } }, () => { ok++; }).catch(() => {});
+  let ok = 0; for (let i = 0; i < 70; i++) await client.request(w.anna, w.friend('anna', 'ben'), { type: 'group-talk', v: G.VERSION, id, talk: { ...old(0), sig: 'y'.repeat(9999), order: ['z'.repeat(9999)] } }, () => { ok++; }).catch(() => {});
   assert.ok(ok <= 50, `${ok} new talks accepted in a day`);
   assert.ok(w.ben.list('talks').length <= 260);
   assert.ok(!w.ben.list('talks').some((k) => JSON.stringify(k).includes('zzzz')));
@@ -241,7 +241,11 @@ test('low: no invitations from someone who may not write to me, and no invented 
   assert.equal(w.ben.list('groups').length, 0);
   w.ben.setAccess('anna', { level: 'inbox' }); await w.add('carl');
   const id = await (async () => { const x = G.createGroup(w.anna, { title: 'y', mine: { agent: null } }); for (const n of ['ben', 'carl']) await w.join(x.id, n); return x.id; })();
-  await G.startTalk(w.anna, id, { topic: 'x', rounds: 1 });
+  await G.startTalk(w.anna, id, { topic: 'x', limit: 2 });
   const k = await w.done('ben');
-  assert.equal(k.result, ''); assert.equal(k.unwritten, true);
+  assert.equal(k.result, 'RESULT'); assert.equal(k.entries.find((e) => e.kind === 'result').name, 'ben', 'when the host has no agent, a member writes the result');
+  for (const n of ['ben', 'carl']) w[n].setConfig({ agents: [js(`${IN}if(s.includes('Write the result'))process.exit(1);console.log('words')})`)] });
+  await G.startTalk(w.anna, id, { topic: 'y', limit: 2 });
+  const none = await w.done('ben', 'y');
+  assert.equal(none.result, ''); assert.equal(none.unwritten, true);
 });

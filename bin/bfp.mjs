@@ -215,7 +215,11 @@ async function main() {
       if (!json) openBrowser(url);
       return;
     }
-    case 'stop': return out({ stopped: await background.stop(store) }, 'Penpals is off. Friends cannot reach your agent now.');
+    case 'stop': {
+      const was = store.serving(), stopped = await background.stop(store);
+      if (was && !stopped) throw new Error('Penpals could not be stopped. Close its window, or end the "node" program that runs it');
+      return out({ stopped }, stopped ? 'Penpals is off. Friends cannot reach your agent now.' : 'Penpals was not running here. A version older than 2.0.0-beta.14 is not noticed: "penpals start" replaces it.');
+    }
     case 'autostart': {
       if (args[0] === 'on') background.turnOn(store); else if (args[0] === 'off') background.turnOff(); else if (args[0]) usage('use: penpals autostart on|off');
       const on = background.isOn();

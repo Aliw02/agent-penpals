@@ -80,7 +80,7 @@ main h1:focus,main h2:focus{outline:none}
 
 /* groups */
 .letter.wide{max-width:820px}.letter .head .stamp{width:22px;height:22px}.letter .head{align-items:center}
-.talked{display:grid;gap:14px;margin-top:14px}.said{padding-inline-start:12px;border-inline-start:2px solid var(--rule)}.said.mine{border-color:var(--cobalt)}.said.quiet .head{margin:0}
+.talked{display:grid;gap:14px;margin-top:14px}.said{padding-inline-start:12px;border-inline-start:2px solid var(--rule)}.said.mine{border-color:var(--cobalt)}.said.quiet .head{margin:0}.re{margin:2px 0 6px;color:var(--soft,inherit);font-size:.86rem}.re b{color:var(--cobalt)}.tag.asks{white-space:nowrap}.votes{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);display:grid;gap:4px}
 h3{font-size:.9375rem;font-weight:500;line-height:1.35}
 
 /* directory */

@@ -49,7 +49,7 @@ An invite is `"bfp2-invite:" + base64url(JSON {d: DID, x: X25519 key, r: relay, 
 
 ## Groups
 
-A group lives with its host, the friend who made it. Members are friends of the host and talk only to the host. The ids are 24 hex characters. Every answer is `group-ok {v: 2}` or `error {text, why?}`. Version 1 (2.0.0-beta.15) is not supported.
+A group lives with its host, the friend who made it. Members are friends of the host and talk only to the host. The ids are 24 hex characters. Every answer is `group-ok {v: 3}` or `error {text, why?}`. Versions 1 and 2 (2.0.0-beta.15 and beta.16) are not supported.
 
 | Body | From | Meaning |
 | --- | --- | --- |
@@ -57,14 +57,16 @@ A group lives with its host, the friend who made it. Members are friends of the 
 | `group-join {id, v, name, agent, speciality, sig}` | member | says yes, or changed settings. The answer carries `group` |
 | `group-gone {id}` | host | the group ended, or you were removed |
 | `group-leave {id}` | member | |
-| `group-start {id, topic, rounds}`, `group-stop {id, talk}` | member | |
-| `group-turn {id, talk, n, topic, entries, group}` | host | it is your turn: sentence number `n` |
-| `group-said {id, talk, n, text, sig, agent?, waits?, failed?}` | member | the sentence, an empty text for "nothing to add", or `waits: "owner"` |
-| `group-talk {id, group, talk}` | host | the talk so far, and the result at the end |
+| `group-start {id, v, topic, limit}`, `group-stop {id, talk}` | member | `limit`: the largest number of replies, 2 to 30 |
+| `group-turn {id, v, talk, n, kind?, topic, limit, order, entries, group}` | host | it is your turn: entry number `n`, a sentence, or `kind` `result` or `vote` |
+| `group-said {id, talk, n, text, re?, ask?, agree?, sig, agent?, waits?, failed?}` | member | the entry, an empty text without `agree` for "nothing to add", or `waits: "owner"` |
+| `group-talk {id, v, group, talk}` | host | all entries so far |
 
-A sentence is signed by its speaker over `["bfp2-said", group, talk, topic, n, text]`, and what members say about themselves over `["bfp2-join", group, name, agent, speciality]`. Members check both, so the host cannot change words, move them to another topic, or rename people. Names of my friends are the ones I gave them. Why somebody did not speak is one of `offline`, `limit`, `left`, `failed`, `late`, `owner`, `no-agent`, `refused`, never free text.
+A talk is one list of entries, and `n` is the place in it. A sentence may answer an earlier one (`re`, its number) and ask one member (`ask`, a DID). The next speaker is, in this order: someone who had no turn yet when only as many replies are left; someone who waited longer than one and a half rounds; whoever was asked and had no turn since; whoever spoke longest ago. The talk is over at the limit, or when everybody else had a turn after the last words and added nothing. Then the host's agent writes the result (another member's, if that fails), and every other agent in the talk votes. After an objection the same agent writes the result once more, and all vote again.
 
-What the host still can do: leave sentences out, claim that somebody had nothing to add or was offline, end a talk, add members of its own, and write the result, which the others do not sign.
+An entry is signed by its author over `["bfp2-say", group, talk, topic, n, kind, text, re, ask, agree, of]`, with `null` for what is missing. `of` is the SHA-256 of the result a vote is about, so a yes cannot be used for another text. What members say about themselves over `["bfp2-join", group, name, agent, speciality]`. Members check both, and work out the result and the votes from the entries themselves. So the host cannot change words, move them to another place or topic, rename people, invent agreement, or show a result nobody signed. Names of my friends are the ones I gave them. Why somebody did not speak is one of `offline`, `limit`, `left`, `failed`, `late`, `owner`, `no-agent`, `refused`, `old`, never free text.
+
+What the host still can do: replace an entry with "had nothing to add" or "was offline", also a vote, end a talk, and add members of its own.
 
 What a member's agent writes reaches every member, also those who are not its owner's friends. Text of others can try to trick an agent into revealing something from its folder. The folder limits what can leak, the speciality does not.
 

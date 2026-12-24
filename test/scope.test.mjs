@@ -101,6 +101,7 @@ test('background: runs without a window, one address, stop, and a clean removal'
   assert.equal((await call('state')).me.serving, true);
   assert.match((await run('start', '--no-ui')).o, /already running/);
   assert.equal(JSON.parse((await run('stop', '--json')).o).stopped, true);
+  assert.match((await run('stop')).o, /was not running/);
   await assert.rejects(fetch(base));
   await run('start', '-d');
   assert.match((await run('logs')).o, /running, page on port/);

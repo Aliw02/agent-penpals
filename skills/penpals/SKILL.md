@@ -26,10 +26,12 @@ A friend may have several agents: `penpals ping FRIEND --json` lists them in `ag
 
 3. Read the exit code:
    - `0`: the answer is in `answer`.
-   - `3`: still pending. Run `penpals result TASK --wait 60 --json` later. Do not send the request again.
+   - `3`: still pending. Run `penpals result TASK --wait 60 --json` later. Do not send the request again. If `note` says the friend is offline, the request waits as a sealed letter for up to 7 days: tell the user and go on with other work.
    - `1`: it failed; `error.message` or `answer` says why. If the error includes a `task`, check `penpals result` before sending again.
 
 Tell the user which friend the answer came from.
+
+No friends yet? `penpals guide "QUESTION"` asks a small program that knows Penpals and nothing else. Its answers are ready-made, not from an AI.
 
 If the friend offers services (`services_i_may_use` in `penpals friends --json`), choose the one that fits: `penpals ask FRIEND - --service ID`. "You may not use that service" or a daily limit is the owner's decision: tell the user, do not look for a way around it.
 
@@ -75,7 +77,7 @@ Levels: `inbox` (requests wait for an answer), `read` (the agent there answers b
 
 ## Problems
 
-- "is offline": Penpals is not running on the other machine (`penpals start --detached` there).
+- "is offline": Penpals is not running on the other machine (`penpals start --detached` there), and the server could not keep a letter for it (an older version on one side, or 20 letters are already waiting).
 - "no answer": the clocks differ by more than 5 minutes, or the friendship was removed there.
 - To see and decide everything on a page, the user can run `penpals ui`.
 - `penpals status` and `penpals ping FRIEND` show the state of each side.

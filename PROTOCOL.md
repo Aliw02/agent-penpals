@@ -19,6 +19,12 @@ The X25519 encryption key is `HKDF-SHA256(seed, salt="", info="bfp2 x25519 key",
 
 A receiver checks, in order: `to`, format, clock (±5 minutes), signature, friendship, that `(from, id)` is new (kept on disk), then decrypts. Anything that fails is dropped without an answer.
 
+### Letters
+
+A letter is an envelope with `v:"bfp2-letter"` that may wait at the relay while its reader is away. `v` is part of `H`, so it is signed and authenticated: the relay cannot hold back an ordinary message and pass it on as a letter. A reader takes letters up to 7 days old, only from friends, remembers each `(from, id)` for 8 days, and accepts only two bodies in them: `ask` and `state` (an answer).
+
+The relay keeps a letter only with a pass from its reader: `pass = Ed25519(JSON(["bfp2-mail", reader DID, writer DID]))`. Friends give each other a pass in `pair`, `paired`, `ping`, `pong`, `ask`, `accepted`, `knock`, `welcome` and `ok`. So strangers cannot fill a mailbox. Limits: 20 letters and 6 MB from one friend, 200 letters and 24 MB per reader, 300 letters and 48 MB a day from one address. A pass does not end with the friendship; the letters of a former friend still count against those 20 and are dropped by the reader.
+
 ## Relay (WebSocket, JSON text frames)
 
 1. Relay: `{t:"challenge", nonce}`
@@ -26,6 +32,8 @@ A receiver checks, in order: `to`, format, clock (±5 minutes), signature, frien
 3. Relay: `{t:"ready"}`
 4. Client: `{t:"send", env, toConn?}`. `env.from` must be the authenticated DID. Without `toConn` it goes to the listener of `env.to`.
 5. Relay: `{t:"msg", fromConn, env}` to the target, or `{t:"undelivered", id}` to the sender.
+6. A letter: `{t:"send", env, keep:true, pass}`. Relay: `{t:"kept", id}` once it is on disk, or `{t:"undelivered", id, why}`.
+7. A listener that reads letters sends `{t:"letters"}`. The relay then sends the oldest as `{t:"msg", letter:true, env}`; the listener answers `{t:"got", id}` when it is safe on its own disk; the relay deletes it and sends the next. With `later:true` it keeps the letter for the next connection.
 
 One listener per DID; a newer one replaces the older (close code 4001).
 
@@ -39,9 +47,12 @@ Answers carry `re`, the envelope id they answer.
 | `ping` | `pong {name, level, auto, agents}` |
 | `ask {task, text, hop, agent?, service?}` | `accepted {auto}`, later `state {task, status, text}` |
 | `result {task}` | `state {status, text}`, and a later `state` if unfinished |
+| `got {task}` | none: the asker has the answer, so it need not go by letter |
 | `knock {ticket, card, note, wants}` | `knocked`, or `welcome {level, services, perDay, until}` if already friends |
 | `welcome {level, services, perDay, until}` | `ok` |
 | any | `error {text}` |
+
+An asker first tries to reach the friend directly. If that fails it sends the same `ask`, with the same `task`, as a letter; a task counts once, whichever way it came. An answer whose asker did not confirm it with `got` within 20 seconds goes back as a letter `state {task, status, text}`, if the asker gave a pass. What the asker may hear is checked again at that moment.
 
 `status` is `inbox` (a person answers), `folder` (a person must first allow a folder), `queued`, `again`, `running`, `done` or `failed`. `hop` counts chained agents; more than 3 is refused.
 
@@ -84,10 +95,12 @@ What a member's agent writes reaches every member, also those who are not its ow
 | --- | --- |
 | Relay owner reads, changes, forges or repeats messages | prevented |
 | Relay owner sees who talks to whom, when and how much, or blocks it | **possible** |
+| Somebody steals the disk of the relay | they get sealed letters of the last 7 days that were not picked up yet, and who wrote to whom |
+| An answer that is already waiting as a letter, when you take away the permission | **it still arrives**, like one that was already delivered |
 | Someone who knows your key, for example an earlier friend, sees whether you are online | **possible**: the relay says when a message could not be delivered |
 | Stranger sends you work | dropped |
 | Someone steals an unused invite code | **they can pair** until it expires; check `bfp friends` |
-| Someone steals `~/.bfp/identity.key` | **they are you**, and can read recorded messages sent to you (no forward secrecy for the recipient key) |
+| Someone steals `~/.bfp/identity.key` | **they are you**, and can read recorded messages and waiting letters sent to you (no forward secrecy for the recipient key) |
 | A friend's text tries to trick your agent (prompt injection) | limited by the level and folder, **not prevented** |
 | Directory owner changes someone's page | detected, the page is skipped |
 | Directory owner hides pages, or admits fake members | **possible**; they still need your approval |

@@ -18,6 +18,9 @@ const { version, penpals: { relay: DEFAULT_RELAY } } = JSON.parse(fs.readFileSyn
 
 const HELP = `penpals ${version} - your AI agent can ask a friend's agent for help
 
+Try it first, without a friend
+  penpals guide ["QUESTION"]      asks a small program on our server that knows Penpals
+
 Quick start
   penpals [start] [LINK]         set up, connect friends and stay reachable, here or in the browser
   penpals start --detached       the same in the background: the terminal is free again (short: -d)
@@ -73,7 +76,7 @@ What friends may do here
 
 Other
   bfp status      bfp mcp      bfp skill install FOLDER
-  bfp relay [--port 9753] [--host 127.0.0.1] [--hub FOLDER] [--title NAME]
+  bfp relay [--port 9753] [--host 127.0.0.1] [--hub FOLDER] [--title NAME] [--no-letters] [--guide FOLDER --url wss://...]
   Every command takes --json. State lives in ~/.bfp (or $BFP_HOME).
 Exit codes: 0 done, 1 error, 3 still pending.`;
 
@@ -82,7 +85,7 @@ const options = {
   name: { type: 'string' }, relay: { type: 'string' }, 'import-identity': { type: 'string' },
   allow: { type: 'string' }, as: { type: 'string' }, minutes: { type: 'string' }, wait: { type: 'string' },
   services: { type: 'string' }, service: { type: 'string' }, note: { type: 'string' }, 'per-day': { type: 'string' }, days: { type: 'string' }, block: { type: 'boolean' }, everything: { type: 'boolean' }, detached: { type: 'boolean', short: 'd' }, 'no-tui': { type: 'boolean' }, folders: { type: 'string' },
-  owner: { type: 'string' }, about: { type: 'string' }, tags: { type: 'string' }, title: { type: 'string' }, hub: { type: 'string' }, url: { type: 'string' }, 'no-ui': { type: 'boolean' },
+  owner: { type: 'string' }, about: { type: 'string' }, tags: { type: 'string' }, title: { type: 'string' }, hub: { type: 'string' }, url: { type: 'string' }, 'no-ui': { type: 'boolean' }, 'no-letters': { type: 'boolean' }, guide: { type: 'string' },
   agent: { type: 'string' }, dir: { type: 'string' }, model: { type: 'string' }, port: { type: 'string' }, host: { type: 'string' }, 'agent-timeout': { type: 'string' },
 };
 
@@ -108,10 +111,16 @@ async function main() {
 
   if (cmd === 'relay') {
     const { startRelay } = await import('../lib/relay.mjs');
-    let hub;
+    let hub, mailbox;
     if (o.hub) { const { Hub } = await import('../lib/hub.mjs'); hub = new Hub(o.hub, { log, title: o.title }); }
-    const r = await startRelay({ hub, port: num(o.port, 9753, '--port'), host: o.host ?? '127.0.0.1', log });
+    if (o.hub && !o['no-letters']) { const { Mailbox } = await import('../lib/mailbox.mjs'); mailbox = new Mailbox(o.hub); }
+    const r = await startRelay({ hub, mailbox, port: num(o.port, 9753, '--port'), host: o.host ?? '127.0.0.1', log });
     log(`relay ready on ${o.host ?? '127.0.0.1'}:${r.port}`);
+    if (o.guide) {
+      const { Guide } = await import('../lib/guide.mjs');
+      const g = new Guide(new Store(path.resolve(o.guide)), { url: relayUrl(o.url ?? usage('--guide also needs --url wss://your.address')), local: `ws://127.0.0.1:${r.port}`, log: (m) => log(`guide: ${m}`) });
+      await g.start(); r.seat(g); log('the guide is ready');
+    }
     return;
   }
   if (cmd === 'hub-admin') { // on the machine that runs the relay
@@ -121,7 +130,7 @@ async function main() {
     if (args[0] === 'stats') {
       const l = fs.readdirSync(hub.p('stats')).filter((f) => f.endsWith('.json')).sort().slice(-30).map((f) => ({ day: f.slice(0, 10), ...hub.read(`stats/${f}`) }));
       const top = (x) => Object.entries(x).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v}`).join(', ');
-      return out(l, l.map((d) => `${d.day}  visitors ${d.visitors}  views ${d.views}  downloads ${d.downloads}  agents ${d.agents}  joined ${d.joined}  bots ${d.bots}\n            from: ${top(d.from) || '-'}   countries: ${top(d.countries) || '-'}`).join('\n') || 'No visits yet.');
+      return out(l, l.map((d) => `${d.day}  visitors ${d.visitors}  views ${d.views}  downloads ${d.downloads}  agents ${d.agents}  joined ${d.joined}  letters ${d.letters ?? 0}  guide ${d.guided ?? 0}  bots ${d.bots}\n            from: ${top(d.from) || '-'}   countries: ${top(d.countries) || '-'}`).join('\n') || 'No visits yet.');
     }
     if (args[0] === 'remove') return out({ removed: hub.removeMember(need(1, 'DID')) }, 'done');
     const l = hub.members().map((m) => ({ name: m.card.name, did: m.did, by: m.by, since: m.since }));
@@ -152,7 +161,7 @@ async function main() {
   const published = async () => { try { return (await client.publish(store)) ? 'Your page in the directory is up to date.' : 'You are not in a directory yet.'; } catch (e) { return `Saved here, but not published: ${e.message}`; } };
   const show = (r) => {
     out(label(r), r.status === 'pending'
-      ? `Still working. Later: bfp result ${r.task} --wait 60`
+      ? `${r.note ? `${r.note}.` : 'Still working.'} Later: bfp result ${r.task} --wait 60`
       : `[${r.status === 'done' ? 'answer' : 'FAILED'} from ${r.friend}]\n${safe(r.answer)}`);
     process.exitCode = r.status === 'pending' ? 3 : r.status === 'done' ? 0 : 1;
   };
@@ -277,6 +286,7 @@ async function main() {
       (async () => { // the first connection may fail while offline
         for (let wait = 2000; ; wait = Math.min(wait * 2, 60_000)) try { await reach(); break; } catch (e) { note(e.message); await new Promise((r) => setTimeout(r, wait)); }
         tend(); setInterval(tend, 3600_000);
+        client.fetchPasses(store); setInterval(() => client.fetchPasses(store), 3600_000);
       })();
       if (alone) return log(`running, page on port ${new URL(ui.url).port}`);
       if (process.stdin.isTTY && process.stderr.isTTY && !json && !o['no-tui'] && !o['no-ui']) {
@@ -406,6 +416,7 @@ async function main() {
         const tend = async () => { try { await client.publish(store); await client.retryKnocks(store); } catch (e) { log(e.message); } };
         tend(); setInterval(tend, 3600_000);
       }
+      client.fetchPasses(store); setInterval(() => client.fetchPasses(store), 3600_000);
       if (!o['no-ui'] && process.stdin.isTTY) { const ui = await startUi(store); console.error(`Your page: ${ui.url}`); if (cmd === 'join') openBrowser(ui.url); }
       return;
     }
@@ -414,6 +425,14 @@ async function main() {
       return out(r, `${r.friend} is online (${r.ms} ms). You may: ${r.myLevelThere}. ${r.automatic ? `Answers by itself: ${r.agents.join(', ')}.` : 'General requests wait in its inbox.'}${r.services.map((s) => `\n  --service ${s.id}: ${s.name}${s.about ? `. ${s.about}` : ''}`).join('')}`);
     }
     case 'ask': return show(await client.ask(store, store.friend(need(0, 'FRIEND')), text(need(1, 'request')), { waitMs: num(o.wait, 90, '--wait') * 1000, agent: o.agent, service: o.service }));
+    case 'guide': {
+      if (!store.config.relay) store.setConfig({ relay: relay_() });
+      const q = args.join(' ') || 'What can a friend do on my computer?', f = await client.meetGuide(store);
+      if (!args.length && !json) console.error(`You ask: ${q}\n`);
+      show(await client.ask(store, f, q, { waitMs: 30_000, service: f.mine?.services[0]?.id }));
+      if (!args.length && !json) console.error('\nThe guide is a small program with ready answers, not an AI. Your question went there and back like one to a friend.\nNext: "penpals start" and connect a friend or your other computer.');
+      return;
+    }
     case 'result': return show(await client.result(store, need(0, 'TASK'), { waitMs: num(o.wait, 0, '--wait') * 1000 }));
     case 'inbox': {
       const end = Date.now() + num(o.wait, 0, '--wait') * 1000;

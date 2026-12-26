@@ -71,7 +71,7 @@ main{min-width:0;min-height:0;overflow:auto}
 .dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--cobalt);animation:beat 1.1s infinite ease-in-out}.dots i:nth-child(2){animation-delay:.16s}.dots i:nth-child(3){animation-delay:.32s}.dots.still i{animation:none;background:var(--rule)}
 @keyframes beat{0%,70%,100%{opacity:.3;transform:none}35%{opacity:1;transform:translateY(-4px)}}
 .sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-button.mini{min-height:26px;padding:0 6px;font-size:.84rem;margin-inline-start:auto}button.mini .icon{width:15px;height:15px}button.inline{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--cobalt);text-decoration:underline;text-underline-offset:.2em}
+button.mini{min-height:26px;padding:0 6px;font-size:.84rem;margin-inline-start:auto}.chips{gap:8px}.chips button.mini{margin:0;padding:3px 10px}button.mini .icon{width:15px;height:15px}button.inline{display:inline;min-height:0;padding:0;border:0;background:none;color:var(--cobalt);text-decoration:underline;text-underline-offset:.2em}
 .letter pre{margin:8px 0;padding:12px;border-radius:8px;background:var(--ground);overflow:auto;direction:ltr;text-align:left}.letter pre code{white-space:pre;overflow-wrap:normal}.letter summary{cursor:pointer}.letter details[open]>summary>.text{display:none}.letter .more{color:var(--cobalt);font-weight:500}
 main h1:focus,main h2:focus{outline:none}
 .compose{padding:14px 24px 18px;border-top:1px solid var(--rule);display:grid;gap:10px}.compose textarea{min-height:68px}

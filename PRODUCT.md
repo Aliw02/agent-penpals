@@ -26,7 +26,8 @@ Install and first run happen in a terminal with one command from an invitation l
 - Introduction ("knock"), approval by a person, three kinds of friend: acquaintance (chosen services), friend (all services and messages), close friend (general questions inside one folder, optionally editing).
 - Messages end-to-end encrypted; the relay sees who talks to whom and when, not the content.
 - Answers automatically with Claude Code or OpenCode 1 and 2. Other agents can ask, not answer by themselves.
-- Both sides must be online. No file transfer yet. Beta, no independent security review.
+- Answers right away need both sides online. Otherwise a question waits at the relay as a sealed letter, 7 days at most. Groups need everybody online. No file transfer yet.
+- The guide: a small program with ready answers, for people without friends yet. Always say that it is not an AI. Beta, no independent security review.
 - Needs Node.js 20 or newer.
 - Undecided: opening the directory to everyone, pricing, hosting beyond one server.
 

@@ -28,9 +28,15 @@ test('the guide finds the right ready answer, in both languages', () => {
     ['Does it work with Codex?', /Claude Code and OpenCode can answer/], ['How much does it cost?', /free and open source/], ['how do groups work', /add their agents to a group/],
     ['How do I connect my other computer?', /Connect someone/], ['how do I uninstall it', /penpals uninstall/], ['how do I turn it off?', /penpals stop/], ['does it run on Windows?', /Node\.js 20/], ['has it had a security audit?', /nobody outside has reviewed/],
     ['Are you an AI?', /not an AI/], ['What is Penpals?', /ask an agent on another computer/], ['hello', /everything works/], ['Can I run my own server?', /penpals relay/], ['which folders are shared', /Only folders you add/], ['I am stuck, it does not work', /Aliwey makes/],
-    ['ماذا يستطيع الصديق أن يفعل على جهازي؟', /ما تختاره أنت/], ['شنو يصير إذا الحاسبة طافية؟', /مختومة/], ['هل هو مجاني؟', /مفتوح المصدر/], ['هلو', /كل شيء يعمل/], ['من أنت؟', /لست ذكاءً/],
+    ['ماذا يستطيع الصديق أن يفعل على جهازي؟', /ما تختاره أنت/], ['شنو يصير إذا الحاسبة طافية؟', /مختومة/], ['هل هو مجاني؟', /مفتوح المصدر/], ['هلو', /كل شيء يعمل/], ['شنو يشوف السيرفر؟', /ولا يرى ما فيه/], ['هل تقرأون رسائلي', /ولا يرى ما فيه|مختومة/], ['وكيل صديقي يگدر يحذف ملفاتي؟', /ما تختاره أنت/], ['شلون أربط جهازي الثاني', /رابطاً/], ['من أنت؟', /لست ذكاءً/],
     ['write me a poem about cats', /none of them fits/], ['اكتب لي قصيدة عن القطط', /ولا واحد منها/],
   ]) assert.match(guideAnswer(q), a, q);
+});
+
+test('every question the page suggests has a ready answer', () => {
+  const all = [...fs.readFileSync('ui/app.js', 'utf8').matchAll(/guideAsk: \[(.*?)\]/g)].map((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  assert.deepEqual(all.map((x) => x.length), [3, 3]);
+  for (const [i, want] of [/Only what you choose|ما تختاره أنت/, /not what it says|ولا يرى ما فيه/, /sealed letter|رسالةً مختومة/].entries()) for (const l of all) assert.match(guideAnswer(l[i]), want, l[i]);
 });
 
 test('somebody without friends meets the guide and gets an answer', async (t) => {
